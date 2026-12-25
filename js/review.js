@@ -167,7 +167,7 @@ Object.assign(actions, {
   scheduleInfo: () =>
     openModal(
       'Khi nào ôn lại?',
-      `<p>Mỗi lần tự nhớ đúng, tăng một bậc. Các khoảng cách lần lượt là 1, 3, 7 và 14 ngày. Chọn “Còn lúng túng” hoặc dùng gợi ý thì giữ bậc và hẹn ngày mai. Nếu quên, thẻ quay về bậc 0 để thử lại trong phiên và vào ngày mai.</p><p class="mt16">Sau 7 ngày có một câu kiểm tra khác ngữ cảnh. Luyện thêm trước hạn không đẩy lùi ngày ôn. HaLoLam đối chiếu với cụm từ của bài, nên các cách diễn đạt khác có thể không khớp.</p>
+      `<p>Mỗi lần tự nhớ đúng, tăng một bậc. Các khoảng cách lần lượt là 1, 3, 7 và 14 ngày. Chọn “Còn lúng túng” hoặc dùng gợi ý thì giữ bậc và hẹn ngày mai. Nếu quên, thẻ quay về bậc 0 để thử lại trong phiên và vào ngày mai.</p><p class="mt16">Sau 7 ngày có một câu kiểm tra khác ngữ cảnh. Luyện thêm trước hạn không đẩy lùi ngày ôn. Hacubus đối chiếu với cụm từ của bài, nên các cách diễn đạt khác có thể không khớp.</p>
 `,
     ),
   hintCard: () => {

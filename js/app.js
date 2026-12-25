@@ -14,12 +14,20 @@ function result(l){
  <div class="row wrap g16 mt24">${next?link(lessonUrl(next),'Học bài '+two(next.idx+1)+i('ArrowRight',18),'cta btn lg'):link('library','Mở thư viện','cta btn lg')}${btn('pack:'+l.id,'Ôn 4 thẻ')}</div></section></div>
  <aside><section class="panel pad"><h3>Luyện lại từng phần</h3>${parts(l).map((v,j)=>link(lessonUrl(l,j),'<span class="grow">'+stageTitle(l,j)+'</span>'+i('ChevronRight',17),'stepRow')).join('')}${l.lang==='en'?readLink(l):''}</section></aside></div>`
 }
+actions.logout=async()=>{
+ try{
+  const res=await fetch('/logout',{method:'POST',headers:{'X-Requested-With':'Hacubus'}})
+  if(!res.ok)throw Error()
+  try{localStorage.setItem('hacubus:logout',String(Date.now()))}catch{}
+  location.replace('/')
+ }catch{notify('Không thể đăng xuất. Kiểm tra kết nối và thử lại.')}
+}
 actions.reloadTab=()=>location.reload()
 let pendingImport
 function settings(){
  if(staleTab){openModal('Cập nhật dữ liệu',`<p>Hãy tải lại trang để đồng bộ với thẻ vừa lưu. Bạn có thể xuất bản sao trước khi tải lại.</p><div class="row g12 wrap mt20">${btn('backup','Xuất dữ liệu')}${primary('reloadTab','Tải lại')}</div>`);return}
  const options=(values,value,suffix)=>values.map(n=>`<option value="${n}" ${n===value?'selected':''}>${n} ${suffix}</option>`).join('')
- openModal('Hồ sơ và cài đặt',`<div class="col g16"><label>Tên hiển thị<input id="profileName" class="mt8" maxlength="24" value="${esc(state.name)}"></label>
+ openModal('Hồ sơ và cài đặt',`<div class="col g16"><div class="between g12"><span class="sm row g8 gold">${i('ShieldCheck',18)}Tài khoản chủ web</span>${btn('logout','Đăng xuất','compact')}</div><label>Tên hiển thị<input id="profileName" class="mt8" maxlength="24" value="${esc(state.name)}"></label>
  <div class="row g16 wrap"><label class="grow">Mục tiêu tuần<select class="mt8 wide" id="dayGoal">${options([1,2,3,4,5,6,7],state.goal,'ngày')}</select></label>
  <label class="grow">Buổi tiếng Anh<select class="mt8 wide" id="timeGoal">${options([10,25,40],state.time,'phút')}</select></label></div>
  <p class="sm">10 phút cho một kỹ năng, 25 phút cho ba phần. Với 40 phút, dành thêm thời gian đọc, nghe nhại và ôn thẻ. Bài tiếng Trung kéo dài khoảng 10 phút.</p>
@@ -43,7 +51,7 @@ Object.assign(actions,{
  },
  backup:()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
-  const a=document.createElement('a');a.href=url;a.download='HaLoLam-'+dateKey()+'.json'
+  const a=document.createElement('a');a.href=url;a.download='Hacubus-'+dateKey()+'.json'
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)
  },
  importData:()=>$('#import').click(),
@@ -58,7 +66,7 @@ $('#import').onchange=async e=>{
  if(file.size>2000000)throw Error()
  pendingImport=restore(JSON.parse(await file.text()))
  openModal('Nhập bản sao?',`<p>Thay thế toàn bộ dữ liệu đang có bằng bản sao của <b>${esc(pendingImport.name)}</b>? Tệp có ${Object.keys(pendingImport.records).length} mục bài học.</p><div class="between mt24">${btn('close','Hủy')}${primary('confirmImport','Nhập dữ liệu')}</div>`)
- }catch{openModal('Không đọc được tệp','<p>Chọn tệp JSON được xuất từ HaLoLam, tối đa 2 MB. Dữ liệu hiện tại vẫn được giữ nguyên.</p>')}
+ }catch{openModal('Không đọc được tệp','<p>Chọn tệp JSON được xuất từ Hacubus, tối đa 2 MB. Dữ liệu hiện tại vẫn được giữ nguyên.</p>')}
 }
 function render(){
  unload();unload=()=>{};view={};closeModal()
@@ -92,7 +100,7 @@ function render(){
  case 'result':result(lesson);break
  default:home()
  }
- document.title=(main.querySelector('h1')?.innerText||'Ôn tập')+' · HaLoLam'
+ document.title=(main.querySelector('h1')?.innerText||'Ôn tập')+' · Hacubus'
  main.focus({preventScroll:true});window.scrollTo(0,0)
 }
 document.addEventListener('click',event=>{
@@ -106,8 +114,9 @@ document.addEventListener('click',event=>{
 })
 window.addEventListener('hashchange',render)
 window.addEventListener('pagehide',()=>unload())
-window.addEventListener('pageshow',e=>{if(e.persisted)render()})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{
+ if(e.key==='hacubus:logout'){location.replace('/');return}
  if(e.key===key&&e.newValue&&JSON.stringify(state)!==e.newValue){
  if(['home','progress','library'].includes(route)&&!modal.open&&!staleTab){
     try{state=restore(JSON.parse(e.newValue));render();return}catch{}
@@ -118,3 +127,11 @@ window.addEventListener('storage',e=>{
  }
 })
 render()
+
+// Recheck on return to this tab and after server restarts.
+async function checkOwner(){
+ if(document.hidden)return
+ try{if((await fetch('/session',{cache:'no-store'})).status===401)location.replace('/')}catch{}
+}
+document.addEventListener('visibilitychange',checkOwner)
+setInterval(checkOwner,60000)

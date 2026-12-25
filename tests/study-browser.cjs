@@ -1,4 +1,4 @@
-// Run against both the web server and the standalone HTML using BASE_URL.
+// Run against the authenticated server using BASE_URL.
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -16,17 +16,6 @@ async function run() {
       if (r.status() >= 400) errors.push(r.url().slice(0, 100))
     })
     page.setDefaultTimeout(12000)
-    if (process.env.STANDALONE) {
-      // Serve only the HTML bytes, with no network or external asset requests.
-      const html = fs.readFileSync(process.env.STANDALONE)
-      await page.route('**/*', (route) => {
-        const requested = route.request().url().split('#')[0]
-        if (requested === url) return route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' })
-        errors.push('Extra request ' + requested.slice(0, 120))
-        return route.abort()
-      })
-      await page.context().setOffline(true)
-    }
     const click = async (a) =>
       page
         .locator('[data-do="' + a + '"]:visible')
@@ -35,26 +24,8 @@ async function run() {
     const wait = async (sel) => page.waitForSelector(sel)
     const nav = async (h) => page.locator('nav a[href="#' + h + '"]').click()
     await page.goto(url)
+    await require('./sign-in.cjs')(page)
     await wait('.hero')
-    if (process.env.STANDALONE) {
-      const tracks = await page.evaluate(async () => {
-        const urls = english.map((l) => assetUrl(l.audio.file))
-        const durations = await Promise.all(
-          urls.map(
-            (src) =>
-              new Promise((resolve, reject) => {
-                const audio = new Audio()
-                audio.onloadedmetadata = () => resolve(audio.duration)
-                audio.onerror = () => reject(Error('Missing MP3'))
-                audio.src = src
-              }),
-          ),
-        )
-        return durations.filter((seconds) => seconds > 10).length
-      })
-      assert.equal(tracks, 8)
-      console.log('Standalone HTML loaded without network. All eight MP3 tracks present.')
-    }
     await nav('reading')
     await wait('.readingTile')
     assert.equal(await page.locator('.readingTile').count(), 12)
@@ -179,6 +150,10 @@ async function run() {
     await click('rateCard:right')
     await nav('vocab')
     assert.equal(await page.evaluate(() => starredCards().length), 0)
+    await click('settings')
+    await click('logout')
+    await wait('#loginSubmit')
+    assert.equal(await page.locator('.hero').count(),0)
     assert.deepEqual(errors, [])
     console.log('Backup, import, Chinese flashcards, pinyin and language isolation OK')
   } finally {

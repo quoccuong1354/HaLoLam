@@ -28,7 +28,7 @@ function renderWrite(){
  $('#feedback').innerHTML=`<div class="between mb20"><h2 class="row g10">${i('Feather',24,'gold')}Yêu cầu bài viết</h2>${tag(state.level)}</div>
  <p class="silver">${lesson.writing} ${b2()?'Thêm một phương án khác và giải thích vì sao bạn chưa chọn nó.':''}</p>
  <div class="fix mt24"><div class="kicker gold mb12">Nhớ đề cập</div>${lesson.checks.map(([name])=>'<div class="row g10 mt8">'+i('CircleDashed',16,'purple')+name+'</div>').join('')}</div>
- <p class="sm mt20">HaLoLam đối chiếu từ khóa, số từ và một số mẫu lỗi thường gặp ngay trên máy. Bạn tự đánh giá nội dung và giọng điệu.</p>
+ <p class="sm mt20">Hacubus đối chiếu từ khóa, số từ và một số mẫu lỗi thường gặp ngay trên máy. Bạn tự đánh giá nội dung và giọng điệu.</p>
  <div class="row g20 mt20">${model}${lesson.idx===0?plain('example','Thử sửa thư có lỗi','purple sm'):''}</div>
  <div class="between auto btnRow">${previous||'<span></span>'}${primary('analyze','Kiểm tra bài','ScanText')}</div>`
  return

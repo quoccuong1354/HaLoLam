@@ -312,7 +312,7 @@
 }
 .packWords button[lang='zh-Hans'] {
   font-size: 21px;
-  font-family: 'HaLoLam Han', serif;
+  font-family: 'Hacubus Han', serif;
 }
 .packActions {
   margin-top: auto;
@@ -403,7 +403,7 @@
 .flashFront [lang='zh-Hans'].serif,
 .flashBack h2[lang='zh-Hans'] {
   font-size: 58px;
-  font-family: 'HaLoLam Han', serif;
+  font-family: 'Hacubus Han', serif;
 }
 .flashSentence {
   max-width: 570px;

@@ -78,7 +78,7 @@ function serve(req, res) {
     const size = stat.size
     const etag = `W/"${size.toString(16)}-${stat.mtimeMs.toString(16)}"`
     res.setHeader('ETag', etag)
-    res.setHeader('Cache-Control', 'no-cache')
+    res.setHeader('Cache-Control', 'private, no-store')
     res.setHeader('Accept-Ranges', 'bytes')
     if (
       req.headers['if-none-match']
@@ -113,8 +113,8 @@ function serve(req, res) {
   })
 }
 
-function createServer() {
-  return http.createServer(serve)
+function createServer(config = process.env) {
+  return http.createServer(require('./owner.cjs').protect(serve, config))
 }
 
 if (require.main === module) {
@@ -125,7 +125,7 @@ if (require.main === module) {
 
   const server = createServer()
   server.listen(port, '0.0.0.0', () =>
-    console.log('HaLoLam listening on 0.0.0.0:' + port),
+    console.log('Hacubus listening on 0.0.0.0:' + port),
   )
   function shutdown() {
     server.close()

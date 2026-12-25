@@ -13,6 +13,7 @@ async function check(browser){
  const click=what=>p.locator('[data-do="'+what+'"]').first().click()
  const wait=selector=>p.waitForSelector(selector)
  await p.goto(root)
+ await require('./sign-in.cjs')(p)
  await wait('.hero')
  assert.equal(await p.isVisible('#import'),false)
  assert.equal(await p.locator('h1').textContent().then(x=>x.includes('Lam')),true)

@@ -3,6 +3,7 @@ const $=selector=>document.querySelector(selector)
 const $$=selector=>Array.from(document.querySelectorAll(selector))
 const main=$('#main'), modal=$('#modal')
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+// Keep the old key to preserve existing progress on this domain.
 const key='halolam:v1:'+location.pathname.replace(/index\.html$/,'')
 let state=defaultState(), storageOn=true, staleTab=false
 function storageError(){
@@ -29,7 +30,7 @@ const difficulty=l=>l.lang==='zh'?'Nhập môn':state.level
 const b2=()=>state.level==='B2'
 const tag=(text,k='v')=>`<span class="tag ${k}">${text}</span>`
 const i=(name,d=20,cls='',fill=false)=>`<svg class="${cls}" width="${d}" height="${d}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">${icons[name]||''}</svg>`
-const assetUrl=path=>globalThis.HaLoLamAssets?.[path]||path
+const assetUrl=path=>globalThis.HacubusAssets?.[path]||path
 const art=(id,cl='')=>`<div aria-hidden="true" class="art ${id} ${cl}" style="background-image:url(${assetUrl('assets/images/'+id+'.webp')})"></div>`
 const face=(l,sz=46)=>`<div class="rel" style="height:${sz}px;width:${sz}px">${art(l.speaker.toLowerCase(),'face')}</div>`
 const btn=(action,content,cls='',extra='')=>`<button type="button" data-do="${action}" class="${cls}" ${extra}>${content}</button>`
@@ -81,7 +82,7 @@ function drawHeader(){
  const active=route==='read'?'reading':['lesson','result','placement'].includes(route)?'home':route
  const nav=routes.map((r,j)=>state.lang==='zh'&&r==='reading'?'':`<a href="#${r}" ${r===active?'class="active" aria-current="page"':''}>${i(['House','LibraryBig','BookOpen','Boxes','Layers3','ChartNoAxesCombined'][j],19)}${names[j]}</a>`).join('')
  const badge=dueCards().length?'<span class="dot"></span>':''
- $('#header').innerHTML=`<div class="between">${link("home",'<img width="42" height="42" alt="" src="assets/mark.svg"><span class="brandtext">HaLoLam</span>','logo')}<nav aria-label="Điều hướng chính">${nav}</nav><div class="row g20 controls">
+ $('#header').innerHTML=`<div class="between">${link("home",'<img width="42" height="42" alt="" src="assets/mark.svg"><span class="brandtext">Hacubus</span>','logo')}<nav aria-label="Điều hướng chính">${nav}</nav><div class="row g20 controls">
  ${btn('languages',i('Languages',18,'purple')+'<span>'+langs[state.lang]+'</span><b>'+(state.lang==='zh'?'中文':'EN')+'</b>'+i('ChevronDown',15),'language','aria-label="Chọn ngôn ngữ"')}
  ${plain('notifications',i('Bell',21)+badge,'ib bell','aria-label="Thông báo"')}
  ${plain('settings',esc(Array.from(state.name)[0].toUpperCase()),'avatar','aria-label="Hồ sơ và cài đặt"')}</div></div>`
