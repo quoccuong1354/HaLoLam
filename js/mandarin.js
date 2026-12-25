@@ -1,49 +1,76 @@
-
-function vocab(){
- return `<div class="flex wrap">${lesson.words.map(([w,py,vi])=>`<div class="note grow"><b class="han">${w}</b>${state.pinyin?'<div class="purple">'+py+'</div>':''}<small>${vi}</small></div>`).join('')}</div>`
+function shuffle(list){
+ const values=[...list]
+ for(let k=list.length-1;k>0;k--){
+ const n=Math.floor(Math.random()*(k+1));[values[k],values[n]]=[values[n],values[k]]
+ }
+ return values
 }
-function chinese(){
- view.q=r.cursor[stage]
- root.innerHTML=intro()+`<div class="pair"><section class="panel"><div class="scene">${art(lesson)}<div><h2 class="han">${lesson.title}</h2></div></div><div class="padded"><h3 class="mb">${stage?'Ghi nhớ':'Từ trong bài'}</h3><div id="words">${stage?txt('words','Xem từ gợi ý'):vocab()}</div><p class="mt">${lesson.tip}</p></div></section><section class="panel padded" id="task"></section></div>${foot()}`
- chineseTask()
+function chinesePage(l){
+ view.q=rec(l).cursor[stage]
+ main.innerHTML=intro(l,stage)+`<div class="lesson-grid mandarin"><section class="panel zhArt"><div class="rel teaScene">${art(l.art)}</div>
+ <div class="pad"><div class="between mb12"><h3>${stage?'Ghi nhớ':'Từ trong bài'}</h3>${stage?plain('wordList','Xem từ gợi ý','purple sm'):'<span class="muted sm">Giản thể</span>'}</div>
+ ${!stage?vocabUI(l):''}
+ <p class="sm mt16">${l.tip}</p></div></section>
+ <section class="panel p32 col" id="zhTask"></section></div>`+foot('Hãy tắt pinyin khi muốn tự kiểm tra mặt chữ.','Lightbulb')
+ zhNew()
 }
-function chineseTask(){
- const l=lesson,n=view.q
- let content='',valid=false,ok=false,explain=''
- if(!stage){
- content=`<div class="between wrap"><h2>Đọc theo vai</h2><div class="flex">${txt('pinyin',state.pinyin?'Ẩn pinyin':'Hiện pinyin')}${txt('meaning',state.showMeanings?'Ẩn dịch':'Hiện dịch')}</div></div>${l.lines.map(([who,py,w,vi])=>`<div class="flex dialogue"><b class="badge b${who==='A'?0:1}">${who}</b><div>${state.pinyin?'<div class="purple">'+py+'</div>':''}<div class="han" lang="zh-Hans">${w}</div>${state.showMeanings?'<small>'+vi+'</small>':''}</div></div>`).join('')}<br>`
+function vocabUI(l){
+ return `<div class="row g10 vocab">${l.words.map(([han,py,vi])=>`<div class="word"><div class="han" lang="zh-Hans">${han}</div><div>${state.pinyin?'<div class="pinyin">'+py+'</div>':''}<div class="sm silver">${vi}</div></div></div>`).join('')}</div>`
+}
+function zhNew(){
+ view.choice=null;view.checked=false;view.tiles=[];view.help=false
+ if(stage===2){
+  const target=lesson.phrases[view.q][1]
+  view.pool=shuffle(target)
+  if(target.join('')===view.pool.join(''))view.pool.reverse()
+ }else if(stage===1){
+ const v=lesson.words[view.q]
+ const options=shuffle(lesson.words.map(w=>w[0]))
+ view.wordQ=['Chọn chữ có nghĩa là “'+v[2]+'”.',options,options.indexOf(v[0]),v[0]+' ('+v[1]+') có nghĩa là “'+v[2]+'”.']
+ }
+ drawZH()
+}
+const sw=(k,title,on)=>plain(k,title+'<span class="switch '+(on?'':'off')+'"><i></i></span>','sm silver','role="switch" aria-checked="'+on+'"')
+function drawZH(){
+ const l=lesson,k=view.q,checked=view.checked
+ let content='',valid=false,why='',right=false,advance=checked
+ if(stage===0){
+ content=`<div class="between g10 mb8 wrap"><h2>Đọc theo vai</h2><div class="row g12">${sw('togglePin','Pinyin',state.pinyin)}${sw('toggleMean','Dịch',state.showMeanings)}</div></div>
+ ${l.lines.map(([who,py,han,vi])=>`<div class="ctalk"><span class="char ${who==='B'?'b':''}">${who}</span><div class="grow">${state.pinyin?'<div class="pinyin">'+py+'</div>':''}<div class="han" lang="zh-Hans">${han}</div>${state.showMeanings?'<div class="muted sm">'+vi+'</div>':''}</div></div>`).join('')}`
  }
  if(stage===2){
- const [prompt,target]=l.phrases[n]
- if(!view.pool){view.pool=shuffle(target);if(view.pool.join('')===target.join(''))view.pool.reverse();view.tiles=[]}
- valid=view.tiles.length===target.length
- ok=view.tiles.map(j=>view.pool[j]).join('')===target.join('')
- explain=ok?'Đúng thứ tự! '+target.join(''):'Chạm vào từ để gỡ và thử xếp lại.'
- content=`<h2>${prompt}</h2><p class="small">Chọn cả dấu câu. Chạm lần nữa để trả từ về hàng dưới.</p>
- <div class="dashed flex wrap mt mb">${view.tiles.map(j=>btn('tile:'+j,view.pool[j],'han active')).join('')||'<small>Câu của bạn…</small>'}</div>
- <div class="flex wrap">${view.pool.map((t,j)=>btn('tile:'+j,t,'han',view.tiles.includes(j)?'disabled':'')).join('')}</div>
- <div class="between mt">${txt('clear','Xếp lại')}${txt('showOrder','Xem mẫu')}</div>${view.checked?'<p class="note mt">'+explain+'</p>':''}`
+ const [prompt,answer]=l.phrases[k]
+ right=view.tiles.map(n=>view.pool[n]).join('')===answer.join('')
+ advance=right&&checked
+ valid=view.tiles.length===answer.length
+ why=right?'Đúng thứ tự! '+answer.join(''):'Chưa đúng. Chạm vào từ để gỡ, hoặc xếp lại từ đầu.'
+ content=`<div class="between"><span class="kicker purple">Xếp từ thành câu</span>${tag((k+1)+' / 3')}</div>
+ <h2 class="mt24">${prompt}</h2><p class="mt8 sm">Chọn cả dấu câu. Chạm lần nữa để trả từ về hàng dưới.</p>
+ <div class="arranged row wrap g8 mt24 mb20" lang="zh-Hans">${view.tiles.map(n=>btn('tile:'+n,view.pool[n],'han placed')).join('')||'<span class="muted sm">Câu của bạn…</span>'}</div>
+ <div class="row wrap g8" lang="zh-Hans">${view.pool.map((s,n)=>btn('tile:'+n,s,'han',view.tiles.includes(n)?'disabled':'')).join('')}</div>
+ <div class="between mt20">${plain('clearTiles',i('RotateCcw',16)+'Xếp lại','muted sm')}${plain('showOrder','Xem mẫu','purple sm')}</div>`
  }else{
- if(stage===1&&!view.word){
- const [w,py,vi]=l.words[n],opts=shuffle(l.words.map(x=>x[0]))
- view.word=['Chọn chữ mang nghĩa “'+vi+'”.',opts,opts.indexOf(w),w+' ('+py+') · '+vi]
+ const [prompt,options,answer,explanation]=stage?view.wordQ:l.questions[k]
+ why=explanation;right=view.choice===answer;valid=view.choice!==null
+ content+=`<div class="between mt20 g10"><h3>${prompt}</h3><span class="tiny muted nowrap">Câu ${k+1} / 3</span></div>
+ ${stage===1?'<p class="mt16 mb16">Thử nhận mặt chữ trước khi mở phiên âm.</p>':''}
+ <div class="row g10 mt16 zhChoices">${options.map((v,j)=>btn('zhSelect:'+j,(stage?'':i(view.choice===j?'CircleDot':'Circle',16))+v,'grow '+(stage?'han ':'')+(view.choice===j?'selected ':'')+(checked?(answer===j?'correct':view.choice===j?'wrong':''):''),checked?'disabled':'')).join('')}</div>
+ ${stage===1?plain('pinyinHint',view.help?l.words[k][1]:'Xem pinyin','purple mt20'):''}`
  }
- const q=stage?view.word:l.q[n]
- valid=view.choice!=null;ok=view.choice===q[2]
- content+=options(q,view.choice,view.checked)+(stage?txt('hintPy',view.hint?l.words[n][1]:'Xem pinyin'):'')
- }
- view.right=ok
- $('#task').innerHTML=`<div class="caps purple mb">Câu ${n+1} / 3</div>${content}<div class="between wrap mt">${n?txt('prev','← Câu trước'):'<span></span>'}${view.checked&&(stage!==2||ok)?cta('zhNext',n<2?'Câu tiếp':'Hoàn thành'):cta('zhCheck','Kiểm tra',!valid)}</div>`
+ $('#zhTask').innerHTML=content+(checked?`<div class="feedback mt16" role="status"><strong class="${right?'purple':'gold'}">${right?'Chính xác':'Xem lại'}</strong><p class="sm">${why}</p></div>`:'')+`<div class="between btnRow auto">${btn('prevZH',i('ArrowLeft',17)+'Câu trước','clear',k===0?'disabled':'')}${advance?primary('nextZH',k===2?'Hoàn thành':'Câu tiếp'):primary('checkZH','Kiểm tra','Check',!valid)}</div>`
+ view.right=right
 }
 Object.assign(actions,{
- pinyin:()=>{state.pinyin=!state.pinyin;save();if(route==='home')home();else{if(!stage)$('#words').innerHTML=vocab();chineseTask()}},
- meaning:()=>{state.showMeanings=!state.showMeanings;view.help||=state.showMeanings;save();chineseTask()},
- words:()=>{view.help=true;dialog('Từ trong bài',vocab())},
- hintPy:()=>{view.hint=view.help=true;chineseTask()},
- tile:k=>{const j=+k;view.checked=false;view.tiles=view.tiles.includes(j)?view.tiles.filter(v=>v!==j):[...view.tiles,j];chineseTask()},
- clear:()=>{view.tiles=[];view.checked=false;chineseTask()},
- showOrder:()=>{view.help=true;dialog('Một cách ghép','<div class="han">'+lesson.phrases[view.q][1].join('')+'</div>')},
- zhCheck:()=>{view.checked=true;answer(view.q,view.choice??0,view.right,!!(view.help||(!stage&&state.showMeanings)));chineseTask()},
- zhNext:()=>{if(view.q===2)complete();else newQ(view.q+1)}
+ togglePin:()=>{state.pinyin=!state.pinyin;save();if(route==='lesson'){const list=$('.zhArt .vocab'); if(list)list.outerHTML=vocabUI(lesson);drawZH()}else home()},
+ toggleMean:()=>{state.showMeanings=!state.showMeanings;view.help||=state.showMeanings;save();drawZH()},
+ wordList:()=>{view.help=true;openModal('Từ trong bài',vocabUI(lesson))},
+ pinyinHint:()=>{view.help=true;drawZH()},
+ tile:index=>{const n=+index;view.checked=false;view.tiles=view.tiles.includes(n)?view.tiles.filter(t=>t!==n):[...view.tiles,n];drawZH()},
+ clearTiles:()=>{view.tiles=[];view.checked=false;drawZH()},
+ showOrder:()=>{view.help=true;openModal('Một cách ghép',`<div class="han mid" lang="zh-Hans">${lesson.phrases[view.q][1].join('')}</div>`)},
+ zhSelect:index=>{view.choice=+index;drawZH()},
+ prevZH:()=>{if(view.q){rec(lesson).cursor[stage]=--view.q;save();zhNew()}},
+ checkZH:()=>{view.checked=true;trackAnswer(view.q,view.choice??0,view.right,view.help||(!stage&&state.showMeanings));drawZH()},
+ nextZH:()=>{if(view.q===2)return completeStage();rec(lesson).cursor[stage]=++view.q;save();zhNew()}
 })
 

@@ -1,0 +1,16 @@
+{
+  "name": "halolam",
+  "version": "1.1.0",
+  "private": true,
+  "description": "HaLoLam • Đọc hiểu B1+ và B2, flashcard theo ngữ cảnh, luyện nghe nói viết và tiếng Trung nhập môn",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "onefile": "node tools/one-file.cjs",
+    "test:study": "node tests/study-browser.cjs"
+  }
+}

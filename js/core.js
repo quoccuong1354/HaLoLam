@@ -1,78 +1,121 @@
-
-const $=sel=>document.querySelector(sel),$$=sel=>[...document.querySelectorAll(sel)]
-const root=$('main'),modal=$('dialog'),key='halolam:v1:'+location.pathname.replace(/index\.html$/,'')
-const esc=t=>String(t??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[x]))
-const btn=(a,t,c='',extra='')=>`<button type="button" data-a="${a}" class="${c}" ${extra}>${t}</button>`
-const txt=(a,t)=>btn(a,t,'txt'),cta=(a,t,disable=false)=>btn(a,t+icon('next'),'cta',disable?'disabled':'')
-const link=(h,t,c='')=>`<a href="#${h}" class="${c}">${t}</a>`,tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`
-const two=n=>String(n).padStart(2,'0'),stamp=t=>t.split('-').reverse().slice(0,2).join('/'),find=id=>lessons.find(l=>l.id===id)
+'use strict';
+const $=selector=>document.querySelector(selector)
+const $$=selector=>Array.from(document.querySelectorAll(selector))
+const main=$('#main'), modal=$('#modal')
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const key='halolam:v1:'+location.pathname.replace(/index\.html$/,'')
+let state=defaultState(), storageOn=true, staleTab=false
+function storageError(){
+ storageOn=false
+ $('#warning').hidden=false
+ $('#warning').textContent='Không thể lưu trên trình duyệt này. Hãy xuất bản sao trong Hồ sơ trước khi đóng trang.'
+}
+try{const raw=localStorage.getItem(key);if(raw)state=restore(JSON.parse(raw))}catch{storageError()}
+function save(){
+ if(storageOn&&!staleTab) try{localStorage.setItem(key,JSON.stringify(state))}catch{storageError()}
+}
+const langs={en:'Tiếng Anh',zh:'Tiếng Trung'}, names=['Hôm nay','Thư viện','Đọc hiểu','Từ vựng','Ôn tập','Tiến bộ']
+const routes=['home','library','reading','vocab','review','progress']
+const group=()=>state.lang==='en'?english:chinese
+const findLesson=id=>lessons.find(l=>l.id===id)
+const rec=l=>state.records[l.id]??=defaultRecord()
+const recordOf=l=>state.records[l.id]||defaultRecord()
+const current=()=>findLesson(state.current[state.lang])
+const stamp=(d)=>d.split('-').reverse().slice(0,2).join('/')
+const two=n=>String(n).padStart(2,'0')
+const minutes=seconds=>two(Math.floor(seconds/60))+':'+two(Math.floor(seconds%60))
+const doneCount=l=>recordOf(l).done.filter(Boolean).length
+const difficulty=l=>l.lang==='zh'?'Nhập môn':state.level
+const b2=()=>state.level==='B2'
+const tag=(text,k='v')=>`<span class="tag ${k}">${text}</span>`
+const i=(name,d=20,cls='',fill=false)=>`<svg class="${cls}" width="${d}" height="${d}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">${icons[name]||''}</svg>`
+const assetUrl=path=>globalThis.HaLoLamAssets?.[path]||path
+const art=(id,cl='')=>`<div aria-hidden="true" class="art ${id} ${cl}" style="background-image:url(${assetUrl('assets/images/'+id+'.webp')})"></div>`
+const face=(l,sz=46)=>`<div class="rel" style="height:${sz}px;width:${sz}px">${art(l.speaker.toLowerCase(),'face')}</div>`
+const btn=(action,content,cls='',extra='')=>`<button type="button" data-do="${action}" class="${cls}" ${extra}>${content}</button>`
+const primary=(a,label,ic='ArrowRight',disabled=false)=>btn(a,label+i(ic),'cta lg',disabled?'disabled':'')
+const plain=(a,label,cls='',extra='')=>btn(a,label,'plain '+cls,extra)
+const ib=(a,ic,label,cls='',d=20)=>plain(a,i(ic,d),'ib '+cls,`title="${label}" aria-label="${label}"`)
+const cardIcon=(name,cls='vi')=>`<div class="box ${cls}">${i(name,25)}</div>`
+const link=(url,html,cls='')=>`<a href="#${url}" class="${cls}">${html}</a>`
+const saved=l=>state.bookmarks.includes(l.id)
+const parts=l=>l.lang==='en'?['Nghe','Nói','Viết']:['Đọc','Nhận chữ','Ghép câu']
+const stageTitle=(l,n)=>l.lang==='en'?['Nghe và suy luận',l.idx===0?'Thương lượng cùng Mia':'Phản hồi '+l.speaker,'Viết và tự sửa'][n]:[l.desc,'Nhận mặt chữ','Ghép câu theo ngữ cảnh'][n]
+const lessonUrl=(l,j=recordOf(l).stage)=>'lesson/'+l.id+'/'+j
+const resume=l=>doneCount(l)===3?'result/'+l.id:lessonUrl(l)
 const actions=Object.create(null)
-let state=fresh(),memory=false,lesson,r,stage,view={},route,toastId,pending
-function warn(){memory=true;$('#warn').hidden=false;$('#warn').textContent='Trình duyệt chưa lưu được dữ liệu. Xuất bản sao trong Hồ sơ trước khi đóng trang.'}
-try{const raw=localStorage.getItem(key);if(raw)state=restore(JSON.parse(raw))}catch{warn()}
-function save(){if(memory)return;try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}}
-function notice(t){clearTimeout(toastId);$('#toast').textContent=t;$('#toast').hidden=false;toastId=setTimeout(()=>$('#toast').hidden=true,3500)}
-function dialog(title,body){modal.innerHTML=`<div class="between mb"><h2>${title}</h2>${btn('close',icon('close'),'','aria-label="Đóng"')}</div>${body}`;if(!modal.open)modal.showModal();modal.scrollTop=0}
-function closeDialog(){if(modal.open)modal.close()}
-function go(hash){closeDialog();if(location.hash==='#'+hash)render();else location.hash=hash}
-const zh=()=>state.lang==='zh',high=()=>state.level==='B2',group=()=>zh()?Z:E,language=()=>zh()?'Tiếng Trung':'Tiếng Anh'
-const get=l=>state.records[l.id]||blank(),done=l=>get(l).done.filter(Boolean).length,marked=l=>state.bookmarks.includes(l.id),url=(l,j=get(l).stage)=>'lesson/'+l.id+'/'+j,resume=l=>done(l)===3?'result/'+l.id:url(l)
-const names=()=>zh()?['Đọc','Nhận chữ','Ghép câu']:['Nghe','Nói','Viết']
-const heading=(t,side='')=>`<div class="between heading"><h1>${t}</h1>${side}</div>`
-const titles=l=>zh()?['Đọc hội thoại','Nhận mặt chữ','Ghép câu theo ngữ cảnh']:['Nghe và suy luận',l.idx?'Phản hồi '+l.speaker:'Thương lượng cùng Mia','Viết và tự sửa']
-const saveButton=l=>btn('pin:'+l.id,icon('save',16)+(marked(l)?'Đã lưu':'Lưu bài'),marked(l)?'active':'')
-function activity(){const d=dateKey(),a=state.days[state.lang];a[d]=Math.min((a[d]||0)+1,10000);save()}
-function answer(n,choice,right,help=false){r.answers[stage+'-'+n]??={date:dateKey(),right,choice,help};activity()}
-function complete(){
- if(view.finishing)return;view.finishing=true
- r.done[stage]=true;r.cursor[stage]=0
- if(!stage)lesson.cards.forEach((_,k)=>state.schedule[lesson.id+'-'+k]??={step:0,due:dateKey(),probe:addDays(dateKey(),7)})
- r.stage=[(stage+1)%3,(stage+2)%3].find(j=>!r.done[j])??0
- if(r.done.every(Boolean))r.finished||=dateKey()
- activity();go(resume(lesson))
+function readLink(l){return link('read/'+l.id,i('BookOpen',17)+(recordOf(l).readDone?'Xem bài đọc':'Đọc hiểu')+' · 6 phút','purple row g8 sm')}
+let route,lesson,stage,view={},unload=()=>{},toastID
+function notify(msg){clearTimeout(toastID);$('#toast').textContent=msg;$('#toast').classList.add('show');toastID=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
+function openModal(title,body){
+ $('#modal').innerHTML=`<div class="between mb20"><h2 id="dialog-title">${title}</h2>${ib('close','X','Đóng')}</div>${body}`
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
 }
-function header(){
- const active=['lesson','result','placement'].includes(route)?'home':route==='read'?'library':route
- $('header').innerHTML=`<div class="between">${link('home',logo+'<span>HaLoLam</span>','logo')}<nav aria-label="Điều hướng">${['home','library','review','progress'].map((h,i)=>link(h,icon(h)+['Hôm nay','Thư viện','Ôn tập','Tiến bộ'][i],active===h?'on':'')).join('')}</nav><div class="flex g">${btn('langs',icon('languages',17)+'<span class="desktop">'+language()+'</span><span class="mobile">'+(zh()?'中文':'EN')+'</span>'+icon('down',14),'language')}${btn('bell',icon('bell')+(due().length?' •':''),'txt bell','aria-label="Thông báo"')}${btn('profile',esc(Array.from(state.name)[0].toUpperCase()),'avatar','aria-label="Hồ sơ và cài đặt"')}</div></div>`
+function closeModal(){if(modal.open)modal.close()}
+function go(hash){closeModal();if(location.hash==='#'+hash)render();else location.hash=hash}
+function activity(){
+ const d=dateKey(),days=state.days[state.lang]
+ days[d]=Math.min((days[d]||0)+1,10000)
 }
-function intro(){
- const l=lesson
- return `<div class="between crumb"><div class="flex small">${link('home',icon('back',17)+'<span class="desktop">Hôm nay</span>','mutedlink')}${icon('right',14)} ${l.title} ${tag(zh()?'Nhập môn':state.level,'yellow')}</div><nav>${names().map((t,j)=>link(url(l,j),'<b>'+(r.done[j]?'✓':j+1)+'</b>'+t,j===stage?'on':'')).join('')}</nav></div>
- <hgroup class="between"><h1>${titles(l)[stage]}</h1><div id="pin">${saveButton(l)}</div></hgroup>`
+function trackAnswer(j,choice,right,help){
+ const record=rec(lesson),k=stage+'-'+j
+ record.answers[k]??={right,help,choice,date:dateKey()}
+ activity();save()
 }
-const foot=()=>`<div class="between mt wrap"><small>${memory?'Chưa lưu trên thiết bị':'Tiến độ được lưu trên trình duyệt này.'}</small>${txt('notes',icon('pen',16)+'Ghi chú bài học')}</div>`
-function profile(){
- const options=(list,current)=>list.map(n=>`<option ${current===n?'selected':''}>${n}</option>`).join('')
- dialog('Hồ sơ và cài đặt',`<div class="column"><label>Tên hiển thị<input id="name" class="wide" maxlength="24" value="${esc(state.name)}"></label>
- <div class="flex wrap g"><label class="grow">Ngày học mỗi tuần<select id="goal" class="wide">${options([1,2,3,4,5,6,7],state.goal)}</select></label><label class="grow">Phút học tiếng Anh<select id="time" class="wide">${options([10,25,40],state.time)}</select></label></div>
- ${cta('prefs','Lưu cài đặt')}<h3>Dữ liệu cá nhân</h3><p class="small">Tiến độ, ghi chú và thư nháp nằm trong trình duyệt này. Bản sao dữ liệu không chứa bản thu. Hãy xuất dữ liệu trước khi đổi thiết bị.</p>
- <div class="flex wrap">${btn('backup','Xuất dữ liệu')}${btn('import','Nhập bản sao')}</div>${txt('erase','Xóa dữ liệu học trên thiết bị')}
- <h3>Mã nguồn HaLoLam</h3>${standalone?'<div class="flex wrap">'+btn('html','Tải index.html')+btn('zip','Tải ZIP GitHub','cta')+'</div><small>Bản tải chỉ gồm mã nguồn và bài học.</small>':'<small>Bạn đang sử dụng bản tách tệp. Hãy giữ bản ZIP gốc.</small>'}</div>`)
+function completeStage(){
+ if(view.finishing)return
+ view.finishing=true
+ const r=rec(lesson)
+ r.done[stage]=true
+ r.cursor[stage]=0
+ if(stage===0)enrol(lesson)
+ const all=r.done.every(Boolean)
+ if(all) r.finished ||= dateKey()
+ const other=[(stage+1)%3,(stage+2)%3].find(j=>!r.done[j])
+ r.stage=other??0
+ activity();save()
+ go(all?'result/'+lesson.id:lessonUrl(lesson,r.stage))
 }
+function drawHeader(){
+ const active=route==='read'?'reading':['lesson','result','placement'].includes(route)?'home':route
+ const nav=routes.map((r,j)=>state.lang==='zh'&&r==='reading'?'':`<a href="#${r}" ${r===active?'class="active" aria-current="page"':''}>${i(['House','LibraryBig','BookOpen','Boxes','Layers3','ChartNoAxesCombined'][j],19)}${names[j]}</a>`).join('')
+ const badge=dueCards().length?'<span class="dot"></span>':''
+ $('#header').innerHTML=`<div class="between">${link("home",'<img width="42" height="42" alt="" src="assets/mark.svg"><span class="brandtext">HaLoLam</span>','logo')}<nav aria-label="Điều hướng chính">${nav}</nav><div class="row g20 controls">
+ ${btn('languages',i('Languages',18,'purple')+'<span>'+langs[state.lang]+'</span><b>'+(state.lang==='zh'?'中文':'EN')+'</b>'+i('ChevronDown',15),'language','aria-label="Chọn ngôn ngữ"')}
+ ${plain('notifications',i('Bell',21)+badge,'ib bell','aria-label="Thông báo"')}
+ ${plain('settings',esc(Array.from(state.name)[0].toUpperCase()),'avatar','aria-label="Hồ sơ và cài đặt"')}</div></div>`
+}
+function saveButton(l){
+ return btn('bookmark:'+l.id,i('Bookmark',16,'',saved(l))+(saved(l)?'Đã lưu':'Lưu bài'),'compact '+(saved(l)?'purple':''),'aria-pressed="'+saved(l)+'"')
+}
+function intro(l,j){
+ const zh=l.lang==='zh', timings=zh?[4,3,3]:[7,8,10]
+ return `<div class="crumbs between"><div class="row g12 sm">${link('home',i('ArrowLeft',18)+'<span>Hôm nay</span>','row muted g8')}${i('ChevronRight',15,'muted')}<span class="crumbtitle">${l.title}</span>${tag(difficulty(l),'sm g')}</div>
+ <div class="row g16 steps">${parts(l).map((name,k)=>link(lessonUrl(l,k),'<span>'+(rec(l).done[k]?i('Check',15):k+1)+'</span>'+name,'stage '+(k===j?'on':rec(l).done[k]?'past':''))).join('<div class="bar"></div>')}</div></div><div class="line"></div>
+ <div class="between lesson-heading"><h1>${stageTitle(l,j)}</h1><div class="row g16"><span class="row g8 muted sm timing">${i('Clock3',17)}${timings[j]} phút</span><div id="bookmark">${saveButton(l)}</div></div></div>`
+}
+const foot=(message='Tiến độ được lưu trên trình duyệt này.',icon='HardDrive')=>`<div class="stagefoot"><div class="row g8 muted sm">${i(icon,17)}${message}</div>${plain('notes',i('NotebookPen',16)+'Ghi chú bài học','muted sm')}</div>`
 Object.assign(actions,{
- close:closeDialog,profile,home:()=>go('home'),finished:complete,
- prefs:()=>{state.name=$('#name').value.trim()||'Lam';state.goal=+$('#goal').value;state.time=+$('#time').value;save();closeDialog();if(['home','progress'].includes(route))render();else header()},
- langs:()=>dialog('Chọn ngôn ngữ','<div class="column">'+btn('lang:en','Tiếng Anh · '+state.level+(zh()?'':' ✓'))+btn('lang:zh','Tiếng Trung · Nhập môn'+(zh()?' ✓':''))+'</div>'),
- lang:k=>{state.lang=k;save();go(['progress','library','review'].includes(route)?route:'home')},
- level:()=>dialog('Chọn mức thử thách',`<div class="column">${btn('levelTo:B1+','B1+ · Nói 45–60 giây, viết 80–100 từ',high()?'':'active')}${btn('levelTo:B2','B2 · Nói 60–90 giây, viết 120–160 từ',high()?'active':'')}<p class="small">Chế độ B2 yêu cầu tự trả lời trước khi xem lựa chọn, tăng tốc độ nghe và yêu cầu bảo vệ phương án. Đây là mức luyện tập.</p>${link('placement','Kiểm tra đầu vào · 5 phút '+icon('next'),'purple')}</div>`),
- levelTo:v=>{state.level=v;save();go('home')},
- pin:id=>{const l=find(id);state.bookmarks=marked(l)?state.bookmarks.filter(n=>n!==id):[...state.bookmarks,id];save();if(route==='library')showList();else $('#pin').innerHTML=saveButton(l);notice(marked(l)?'Đã thêm vào mục Đã lưu':'Đã bỏ lưu bài')},
- notes:()=>{dialog('Ghi chú cá nhân',`<p class="mb">${lesson.title}</p><textarea aria-label="Ghi chú" maxlength="3000" id="note">${esc(r.notes)}</textarea>${cta('close','Xong')}`);$('#note').oninput=e=>{r.notes=e.target.value;save()}},
- bell:()=>dialog('Thông báo',due().length?`<p class="mb">Hôm nay có ${due().length} thẻ đến hạn.</p>${link('review/start','Ôn ngay','btn cta')}`:'<p class="mb">Chưa có thẻ nào đến hạn.</p>'+link('library','Khám phá bài học','purple')),
- backup:()=>download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'HaLoLam-'+dateKey()+'.json'),
- import:()=>$('#file').click(),
- load:()=>{if(pending){state=pending;pending=null;save();go('home')}},
- erase:()=>dialog('Xóa dữ liệu của cả hai tiếng?','<p class="mb">Hãy xuất bản sao trước khi xóa. Không thể hoàn tác.</p><div class="between">'+btn('close','Hủy')+btn('reset','Xóa dữ liệu','bad')+'</div>'),
- reset:()=>{state=fresh();memory=false;$('#warn').hidden=true;save();go('home')},
- html:()=>download(new Blob([source],{type:'text/html;charset=utf-8'}),'index.html'),
- zip:()=>download(archive(projectFiles(source)),'HaLoLam-GitHub.zip')
+ close:closeModal,
+ languages:()=>openModal('Chọn ngôn ngữ',`<p class="mb20">Mỗi ngôn ngữ có bài học và lịch ôn riêng.</p>${Object.entries(langs).map(([k,title])=>btn('lang:'+k,title+' '+(k==='en'?state.level:'nhập môn')+i(state.lang===k?'Check':'ChevronRight',18),'wide between mb12')).join('')}`),
+ lang:k=>{state.lang=k;save();go(['library','progress','review','vocab'].includes(route)?route:'home')},
+ bookmark:id=>{
+  const l=findLesson(id)||findText(id)
+  state.bookmarks=saved(l)?state.bookmarks.filter(t=>t!==id):[...state.bookmarks,id]
+  save()
+  if($('#bookmark'))$('#bookmark').innerHTML=saveButton(l)
+  if(route==='library')libraryList()
+  if(route==='reading')readingList()
+  notify(saved(l)?(route==='reading'||route==='read'?'Đã thêm vào Đọc hiểu → Đã lưu':'Đã thêm vào Thư viện → Đã lưu'):'Đã bỏ dấu lưu')
+ },
+ notes:()=>{
+  openModal('Ghi chú cá nhân',`<p class="mb12">${lesson.title}</p><textarea id="notes" maxlength="3000" placeholder="Ghi lại cụm từ hoặc điều bạn muốn luyện tiếp…" aria-label="Nội dung ghi chú">${esc(rec(lesson).notes)}</textarea><div class="row mt20">${primary('close','Xong','Check')}</div>`)
+  $('#notes').oninput=e=>{rec(lesson).notes=e.target.value;save()}
+ },
+ notifications:()=>{
+ const n=dueCards().length
+ openModal('Thông báo',`<p class="mb20">${n?'Bạn có '+n+' thẻ cần ôn hôm nay.':'Bạn đã xem hết lời nhắc. Hiện chưa có thẻ nào đến hạn.'}</p>${n?primary('reviewStart','Ôn ngay'):link('library','Mở thư viện '+i('ArrowRight',17),'row g8 purple')}`)
+ }
 })
-$('#file').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;e.target.value='';pending=null
- try{if(file.size>2000000)throw Error()
- pending=restore(JSON.parse(await file.text()))
- dialog('Nhập bản sao?',`<p class="mb">Thay dữ liệu hiện tại bằng dữ liệu của ${esc(pending.name)} gồm ${Object.keys(pending.records).length} mục bài học?</p><div class="between">${btn('close','Hủy')}${cta('load','Nhập dữ liệu')}</div>`)
- }catch{dialog('Không thể đọc bản sao','<p>Hãy chọn tệp JSON xuất từ HaLoLam, tối đa 2 MB. Dữ liệu hiện tại vẫn được giữ nguyên.</p>')}
-}
-
 

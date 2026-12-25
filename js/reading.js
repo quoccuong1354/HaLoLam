@@ -1,51 +1,260 @@
-
-const readings=[
-["The booking nobody made","Library notice · Saturday",
-"From this Saturday, the library will open at ten as usual, but study rooms will be available from ten thirty. The first half hour is reserved for staff to set up the equipment. You may use the desks by the window as soon as the doors open, provided you are working quietly.\n\nAt 8:45, Mia texts you, “I’ve checked the café. They’re testing their sound system from ten to eleven. I haven’t booked a room at the library yet. Would you mind meeting half an hour earlier than we agreed? We could finish before the noise starts.” You agreed to start at 9:30, and the earliest bus gets you to the café at 9:25.",
-["Why is moving to the library at ten unlikely to solve the problem?",["Its opening hours have been cut.","They cannot rehearse aloud at the desks, and the rooms are not ready.","Mia has made a booking for a different day."],1,"Thư viện mở lúc 10 giờ nhưng chỉ có bàn yên tĩnh. Phòng tập bắt đầu hoạt động lúc 10 giờ 30."],
-["Which response respects your travel time and the library rules?",["“Let’s rehearse at the desks at ten as long as we don’t use a microphone.”","“I’ll be there at nine. Save me a seat.”","“I can start at 9:30. Let’s practise for half an hour, then check our slides silently at the library.”"],2,"Xe đưa bạn đến lúc 9 giờ 25. Tập nói trước 10 giờ rồi xem slide trong im lặng phù hợp với cả hai điều kiện."],
-"Propose a way to get a full hour of speaking practice before eleven.","We could rehearse at the café from 9:30 to 10:00 and book a study room from 10:30 to 11:00. We can review the slides quietly in between."],
-["The small print on the ticket","Visitor information · Updated Thursday",
-"The entrance opposite the bakery will reopen for guided groups at nine on Friday. Independent visitors will be admitted there from ten. The main doors shown on the printed map will remain closed until the safety inspection has been completed. Please check the website before travelling.\n\nTickets list the time of your exhibition, not the time you may enter the building. Allow at least fifteen minutes for the security check. Visitors using the glass doors on River Street can enter from 8:30 and collect an audio guide from the desk inside. These doors are open to everyone, although visitors who need step-free access have priority.",
-["You are travelling alone for a 9:30 exhibition on Friday. What is the safest plan?",["Reach River Street by 9:15.","Join the queue opposite the bakery at 9:15.","Assume the main doors will open at nine."],0,"Khách tự đi chưa được qua lối đối diện tiệm bánh trước 10 giờ. River Street mở từ 8 giờ 30 và cần dành ít nhất 15 phút để kiểm tra."],
-["What does “have priority” mean here?",["The doors are reserved for a single group.","Some visitors go first, but other people can use the doors too.","Anyone without a guide must wait until ten."],1,"“Open to everyone” cho biết ai cũng vào được. “Have priority” là được ưu tiên đi trước."],
-"Explain the difference between the two times printed or mentioned in the notice.","Your ticket tells you when the exhibition starts. You should arrive at an available entrance at least fifteen minutes earlier to get through security."],
-["A postcard from the harbour","Mia’s travel journal · Sunday",
-"The prints were still wet when the artist wrapped them for us. She told us she usually closed the studio at four, but a school group had cancelled at the last minute. Had they come, there would have been no space for two unexpected guests.\n\nI sent the boat company a photograph of our tickets, hoping they might let us use them another day. The reply was polite. They could offer a discount on a future trip, though only to passengers who had arrived before the boat left. I put my phone away. For once, I was quite happy to pay for a mistake.",
-["What made the visit to the studio possible?",["The boat company rearranged the tour.","A school gave the travellers its tickets.","Another booking fell through."],2,"“Had they come” tương đương “If they had come”. Nhóm trường học hủy nên xưởng mới còn chỗ."],
-["What does the final sentence suggest?",["Mia values the unexpected experience despite losing money.","Mia is confident the company will refund her.","Mia plans to avoid the harbour in future."],0,"Điều kiện giảm giá loại Mia vì cô đến muộn. Cụm “quite happy” cho thấy cô vẫn thấy chuyến đi đáng giá."],
-"Use a third conditional to explain why the travellers met the artist.","If the school group had kept its booking, the artist would not have had room for the two travellers."],
-["When does the clock start?","Customer support · Returns policy",
-"If we send you the wrong item, upload a photograph of the product and its packaging. We will email you a prepaid label within one working day. You do not need to wait for the original item to reach our warehouse before we process your refund.\n\nInstead, send us the receipt the post office gives you when you hand over the parcel. Once we have that receipt, we will issue your refund within two working days. Your bank may take a further three working days to show the money in your account. We cannot speed up this last step.",
-["Which event starts the two-working-day period?",["The customer uploading a photo.","The company receiving proof of posting.","The warehouse opening the parcel."],1,"“Once we have that receipt” chỉ rõ mốc bắt đầu. Ảnh dùng để xin nhãn trả hàng."],
-["Which promise can a support agent make under this policy?",["The money will appear in your account tomorrow.","The bank will waive its processing time.","We can issue the refund before the parcel arrives at our warehouse."],2,"Việc phát lệnh hoàn tiền khác với lúc tiền về tài khoản. Công ty không cần chờ kho nhận hàng."],
-"Explain the two deadlines to a customer without promising an exact payment date.","We’ll issue the refund within two working days of receiving your receipt. Your bank may need up to three more working days to credit your account."],
-["A discount with a condition","Community centre · Reply to the group",
-"Thank you for asking about the small meeting room. We can offer the room for £24 on Tuesday if your meeting finishes by 7:30. Tea is included. The front entrance has a ramp, but the door to the small room is too narrow for some wheelchairs. Our volunteer will be happy to measure it for you this afternoon.\n\nThe larger hall has wider doors and costs £30 on weekdays. We can reduce that to £24 on Saturday mornings, provided you bring your own refreshments. Please let us know which date works for everyone before you pay a deposit. Deposits cannot be returned.",
-["Why might accepting Tuesday immediately be a mistake?",["Access to the room itself still needs checking.","The price excludes drinks.","The main building has no ramp."],0,"Lối dốc chỉ giúp vào tòa nhà. Chiều rộng cửa phòng nhỏ vẫn cần xác nhận."],
-["Six members have £4 each. Which alternative stays within the room budget and offers wider doors?",["The large hall on Tuesday evening.","The large hall on Saturday morning.","The small room after 7:30 on Tuesday."],1,"Sáu người có £24. Hội trường lớn sáng thứ Bảy vừa đủ ngân sách thuê phòng nếu nhóm tự mang đồ uống."],
-"Write one question you should ask before paying a non-refundable deposit.","Could you confirm the exact width of the door and whether the route from the entrance to the room is step-free?"],
-["What counts as a quick answer?","Internal memo · End of week four",
-"Four weeks into the trial, new starters report that they usually get help within ten minutes on office days. On remote days, they still wait an average of forty minutes. The team lead wants to add another office day.\n\nBefore we change the timetable, there is one detail worth noting. On office days, a mentor is assigned to answer questions between nine and twelve. On other days, mentors have no protected time. Three colleagues also reported saving more than an hour of travel on remote days. We have not yet asked whether an online mentor with a free morning would be just as effective.",
-["Why is it difficult to conclude that the office itself caused faster replies?",["The team did not measure response time.","Only experienced staff work remotely.","Mentors also had dedicated time on office days."],2,"Hai điều cùng thay đổi là địa điểm và thời gian riêng của người hỗ trợ. Chưa thể tách tác động của từng yếu tố."],
-["Which next step would best test the explanation in the last sentence?",["Reserve the same mentoring hours on remote days and compare response times.","Move all training into the office permanently.","Survey only the staff with the shortest journeys."],0,"Giữ nguyên khung giờ hỗ trợ giúp so sánh tác động của làm từ xa và đến văn phòng."],
-"Politely challenge the proposal for another office day using the available evidence.","Before adding a second office day, could we provide the same mentoring hours online? The quicker replies might be due to mentor availability."],
-["A promising headline","Local newspaper · Letters to the editor",
-"Your headline, “Garden brings shoppers back”, refers to a 20% rise in visits recorded on four Sundays. The figures came from counters at shop entrances. Those counters cannot tell whether one person entered several shops or returned to the same shop twice. The total amount spent across all shops barely changed.\n\nAs someone who runs a small bakery, I welcome the extra activity. But the weekend market also moved to our street in the first week of the trial. If we want to know what the garden contributed, we need a comparison that takes the market into account.",
-["What is the limitation of the entrance counters?",["They record spending but ignore visits.","They count entries, which may include repeat visits by the same person.","They only work when the market is closed."],1,"Bộ đếm ghi số lần đi vào. Một người có thể tạo nhiều lượt, nên lượt tăng 20% chưa chắc số người tăng tương ứng."],
-["How would you describe the writer’s attitude?",["Supportive of the activity but cautious about its cause.","Convinced the garden damaged every business.","Certain that the newspaper deliberately invented the figures."],0,"“I welcome” cho thấy thái độ tích cực, còn “But” báo hiệu phản biện về nguyên nhân của thay đổi."],
-"Write a more accurate headline that reports the main figures without implying a cause.","Shop visits rise by 20% during garden trial while total spending remains flat."],
-["The revised running order","Event coordinator · Friday afternoon",
-"The guest speaker has accepted the online slot. She can stay connected for exactly one hour from noon. Her talk takes forty minutes, and we promised the audience at least fifteen minutes for questions. The chair has prepared a ten-minute introduction, which can be delivered before the speaker joins.\n\nThe technician can run a full connection test at 11:20. However, using the hall’s backup connection requires a code from reception. Reception closes at 11:15 for a staff briefing and reopens at noon. The chair has suggested collecting the code after the test, just in case the main connection fails.",
-["What is risky about the chair’s suggestion?",["The code only works before the test.","The test finishes after the talk.","Reception will be closed between the test and the start of the session."],2,"Quầy đóng lúc 11 giờ 15, trước buổi thử lúc 11 giờ 20, và chỉ mở lại vào đúng giờ bắt đầu."],
-["Which plan leaves five minutes to spare while keeping both promises?",["Start the introduction at noon and finish questions at one.","Finish the introduction by noon, then run the talk and questions until 12:55.","Shorten the talk to thirty minutes and begin at 12:30."],1,"40 phút thuyết trình và 15 phút hỏi đáp chiếm 55 phút. Phần giới thiệu phải nằm ngoài giờ trực tuyến."],
-"Send the chair a two-sentence update that prevents both scheduling problems.","I’ll pick up the backup code before 11:15 so we have it for the test. Could you start the introduction at 11:50 to leave enough time for questions?"]
-]
-const entry=[
-['What is Ben mainly trying to do?',['Find out whether a conference has been postponed.','Resolve a problem with an order before a deadline.','Compare prices at two local shops.'],1,'Ben đặt tai nghe không dây nhưng nhận loại có dây. Anh cần giải quyết trước hội nghị.'],
-['If the shop can deliver on Saturday, which response best follows his instructions?',['Send a replacement and ask him to pay for postage.','Wait until Monday to issue a return label.','Arrange a refund and send a prepaid return label.'],2,'Thứ Sáu là hạn nhận hàng đổi. Nếu trễ hơn, Ben muốn hoàn tiền và nhãn gửi trả đã thanh toán.'],
-['Why does Mia sound cautious about the results?',['Something else may have influenced visitor numbers.','The shops lost money every Sunday.','Only shop owners were allowed into the garden.'],0,'Trời nắng vào các Chủ nhật cũng có thể thu hút khách, vì vậy chưa thể quy thay đổi cho khu vườn.'],
-['Which summary would be accurate for the shop owners?',['More sales, but roughly the same number of visits.','More visits, but little change in sales.','A fall in both visits and sales.'],1,'“Foot traffic went up” mô tả lượt ghé. “Sales stayed about the same” cho biết doanh số gần như không đổi.']
-]
-
-
+// A reading has a separate first-attempt score and can be retried without changing it.
+function studyStats() {
+  const isEN = state.lang === 'en'
+  const rs = texts.map(recordOf),
+    answers = rs.flatMap((r) => r.readAnswers)
+  const items = cardList()
+  return `<div class="studyStats">${isEN ? link('reading', i('BookOpen', 18, 'gold') + '<span><b>Đọc hiểu · ' + rs.filter((r) => r.readDone).length + ' / ' + rs.length + ' bài</b><small>' + (answers.length ? 'Đúng ' + answers.filter(Boolean).length + ' / ' + answers.length + ' câu lần đầu' : 'Làm bài đọc đầu tiên') + '</small></span>' + i('ChevronRight', 17, 'muted')) : ''}${link('vocab', i('Boxes', 18, 'purple') + '<span><b>Từ vựng · ' + items.filter((c) => c.stat).length + ' / ' + items.length + ' thẻ trong lịch</b><small>' + starredCards().length + ' thẻ đã lưu · ' + items.filter((c) => state.examples[c.id]?.trim()).length + ' câu tự đặt</small></span>' + i('ChevronRight', 17, 'muted'))}</div>`
+}
+function readingStatus(t) {
+  const r = recordOf(t)
+  if (r.readingAgain) return 'Đang đọc lại'
+  if (r.readDone) return 'Đã xong · ' + r.readAnswers.filter(Boolean).length + '/' + t.questions.length
+  if (r.readChoices.length || r.readAnswers.length) return 'Đang đọc'
+  return t.topic
+}
+function readingHub() {
+  view.filter = 'all'
+  view.term = ''
+  view.level = ''
+  const done = texts.filter((t) => recordOf(t).readDone).length
+  main.innerHTML = `<div class="pageTitle between"><h1>Đọc hiểu</h1>${tag(i('CircleCheck', 16) + done + ' / ' + texts.length + ' bài', 'g')}</div>
+ <div class="between filters g16 studyFilters">
+ <div class="row g8 chips">${[
+   ['all', 'Tất cả'],
+   ['long', 'Bài dài'],
+   ['active', 'Đang đọc'],
+   ['saved', 'Đã lưu'],
+   ['done', 'Đã xong'],
+ ]
+   .map(([key, label]) =>
+     btn(
+       'readFilter:' + key,
+       label,
+       'compact ' + (key === 'all' ? 'selected' : ''),
+       'aria-pressed="' + (key === 'all') + '"',
+     ),
+   )
+   .join('')}</div>
+ <div class="row g12 searchTools"><select id="readLevel" aria-label="Mức đọc"><option value="">Mọi mức</option><option>B1+</option><option>B2</option></select>${studySearch('Tìm chủ đề hoặc từ…')}</div>
+ </div><div id="readList" class="library"></div>`
+  $('#studySearch').oninput = (e) => {
+    view.term = e.target.value
+    readingList()
+  }
+  $('#readLevel').onchange = (e) => {
+    view.level = e.target.value
+    readingList()
+  }
+  readingList()
+}
+function studySearch(placeholder) {
+  return `<label class="search row g10">${i('Search', 18, 'muted')}<input type="search" placeholder="${placeholder}" aria-label="${placeholder}" id="studySearch"></label>`
+}
+function readingList() {
+  const visible = texts.filter((t) => {
+    const r = recordOf(t)
+    const match = normalize([t.title, t.topic, t.body, t.source, ...t.cards.map((c) => c[1])].join(' ')).includes(
+      normalize(view.term),
+    )
+    return (
+      match &&
+      (!view.level || view.level === t.level) &&
+      {
+        all: true,
+        saved: saved(t),
+        long: !t.linked,
+        active: r.readingAgain || (!r.readDone && r.readAnswers.length),
+        done: r.readDone,
+      }[view.filter]
+    )
+  })
+  $('#readList').innerHTML =
+    visible
+      .map((t) => {
+        const r = recordOf(t)
+        return `<article class="panel tile readingTile"><div class="rel cover">${art(t.art, 'shadow')}${tag(t.level, 'g')}${ib('bookmark:' + t.id, 'Bookmark', saved(t) ? 'Bỏ dấu lưu' : 'Lưu bài', saved(t) ? 'gold marked' : '')}<div class="readingSource kicker">${t.source}</div></div>
+  <div class="pad grow col"><div class="between g12 sm mb12"><span class="purple">${readingStatus(t)}</span><span class="row g6 muted">${i('Clock3', 15)}${readMinutes(t)} phút</span></div>
+  <h2 class="serif" lang="en">${t.title}</h2><p class="sm mt8 mb20">${wordCount(t.body)} từ · ${t.questions.length} câu hỏi · 4 flashcard</p>
+  <div class="between auto">${link('read/' + t.id, (r.readingAgain ? 'Đọc tiếp' : r.readDone ? 'Xem lại' : r.readAnswers.length ? 'Đọc tiếp' : 'Đọc bài') + i('ArrowRight', 17), 'row g8 purple bold stretch')}${link('vocab/r' + t.id, i('Boxes', 16) + 'Học từ', 'row g6 sm silver deckShortcut')}</div></div></article>`
+      })
+      .join('') ||
+    `<section class="panel pad empty"><h3 class="mb16">Không có bài phù hợp</h3>${btn('allReads', 'Xem tất cả bài đọc')}</section>`
+}
+function readPage(t) {
+  const r = rec(t)
+  view.q = r.readChoices.length
+  view.completed = r.readDone && !r.readingAgain
+  view.gloss = true
+  main.innerHTML = `<div class="crumbs between readCrumbs">${link('reading', i('ArrowLeft', 18) + 'Đọc hiểu', 'row muted g8')}<div class="row g12">${tag(t.level, 'g')}<span class="sm muted">${wordCount(t.body)} từ · ${readMinutes(t)} phút</span><div id="bookmark">${saveButton(t)}</div></div></div>
+ <div class="lesson-grid reading">
+ <article class="panel" id="passage"><div class="rel scene">${art(t.art, 'shadow')}<div class="caption"><div class="kicker gold mb8">${t.source}</div><h1 lang="en">${t.title}</h1></div></div>
+ <div class="between passageTools wrap g10"><div id="glossSwitch"></div>${link('vocab/r' + t.id, i('Boxes', 16) + '4 flashcard', 'purple row g6 sm')}</div>
+ <div id="readCopy" class="readText" lang="en"></div>
+ <div class="passageEnd between wrap g12">${plain('toQuestions', i('ArrowRight', 17) + 'Đến câu hỏi', 'purple sm bold')}${plain('notes', i('NotebookPen', 17) + 'Ghi chú', 'sm muted')}</div></article>
+ <section id="questions" tabindex="-1" class="panel pad col"></section></div>
+ <div class="stagefoot"><div class="row g8 muted sm">${i('Lightbulb', 17)}Chạm vào cụm từ màu tím để xem cách dùng và lưu thẻ.</div>${t.linked ? link(resume(findLesson(t.id)), 'Bài học liên quan ' + i('ArrowRight', 17), 'row sm g8 purple') : link('reading', 'Chọn bài khác ' + i('ArrowRight', 17), 'row sm g8 purple')}</div>`
+  readTask()
+}
+// Compute word and evidence boundaries on the original string. A phrase may
+// overlap a clue without breaking the clickable text or exposing markup.
+function paintPassage() {
+  const t = lesson
+  const clue = view.checked ? t.questions[view.q]?.[4] : ''
+  const deck = findPack('r' + t.id)
+  const first = clue ? t.body.indexOf(clue) : -1
+  const last = first < 0 ? -1 : first + clue.length
+  const marks = view.gloss
+    ? deck.cards
+        .map((c) => ({ c, start: t.body.toLowerCase().indexOf(c.word), length: c.word.length }))
+        .filter((o) => o.start !== -1)
+    : []
+  const boundaries = [0, t.body.length, ...marks.flatMap((o) => [o.start, o.start + o.length])]
+  if (first >= 0) boundaries.push(first, last)
+  const breaks = [...new Set(boundaries)].sort((a, b) => a - b)
+  const html = breaks
+    .slice(1)
+    .map((end, index) => {
+      const pos = breaks[index],
+        word = marks.find((m) => m.start <= pos && pos < m.start + m.length)?.c
+      const excerpt = esc(t.body.slice(pos, end))
+      const text = word ? btn('gloss:' + word.id, excerpt, 'glossWord') : excerpt
+      return first >= 0 && pos >= first && pos < last ? '<mark class="evidence">' + text + '</mark>' : text
+    })
+    .join('')
+  $('#readCopy').innerHTML = html
+    .split('\n\n')
+    .map((body, j) => `<p><span class="paraNo" aria-hidden="true">${two(j + 1)}</span>${body}</p>`)
+    .join('')
+  $('#glossSwitch').innerHTML = plain(
+    'toggleGloss',
+    i('ScanText', 17) + (view.gloss ? 'Ẩn từ gợi ý' : 'Hiện từ gợi ý'),
+    'silver sm',
+    'aria-pressed="' + view.gloss + '"',
+  )
+}
+function scrollStudy(selector) {
+  const target = $(selector)
+  target?.scrollIntoView({ block: 'start' })
+  target?.focus({ preventScroll: true })
+}
+function readTask() {
+  const t = lesson,
+    r = rec(t),
+    panel = $('#questions'),
+    total = t.questions.length
+  paintPassage()
+  if (view.completed) return readingReport()
+  const q = t.questions[view.q]
+  if (q) {
+    const [prompt, opts, answer, why, clue, skill] = q
+    panel.innerHTML = `<div class="between mb16 wrap g8"><div class="kicker row purple g8">${i('BookOpen', 18)}Câu ${view.q + 1} / ${total}</div><span class="sm gold">${skill}</span></div>
+ <div class="studyMeter mb20">${t.questions.map((_, n) => '<span class="' + (view.q === n ? 'active' : view.q > n ? 'filled' : '') + '"></span>').join('')}</div>
+ <h2 class="question mb20" lang="en">${prompt}</h2>
+ <div class="col g12" lang="en">${opts.map((choice, k) => optUI('readSelect', k, 'ABC'[k], choice, view.choice === k, view.checked, k === answer)).join('')}</div>
+ ${
+   view.checked
+     ? `<div class="feedback mt16" role="status"><b class="${answer === view.choice ? 'purple' : 'gold'}">${answer === view.choice ? 'Chính xác' : 'Đáp án ' + 'ABC'[answer]}</b>
+ <p class="sm mt8">${why}</p><blockquote class="clue" lang="en">${esc(clue)}</blockquote>${plain('showClue', i('ScanText', 17) + 'Xem trong bài', 'purple sm')}</div>`
+     : ''
+ }
+ <div class="between g12 wrap mt24">${view.checked ? primary('readNext', view.q === total - 1 ? 'Viết phản hồi' : 'Câu tiếp') : primary('readCheck', 'Kiểm tra', 'Check', view.choice == null)}${plain('toPassage', i('BookOpen', 16) + 'Đọc lại', 'muted sm')}</div>`
+  } else {
+    panel.innerHTML = `<div class="kicker row purple g8 mb20">${i('Feather', 19)}Viết phản hồi ngắn</div><h2 class="question mb16" lang="en">${t.task}</h2>
+ <p class="sm mb16">Dùng dữ kiện từ bài đọc để trả lời bằng một hoặc hai câu. Bạn sẽ tự đối chiếu với bài mẫu.</p>
+ <textarea id="response" lang="en" maxlength="900" aria-label="Phản hồi ngắn" placeholder="My answer…">${esc(r.response)}</textarea>
+ <details class="mt16"><summary class="purple sm">Xem một cách trả lời</summary><p class="mt8 silver" lang="en">${t.model}</p></details>
+ <div class="between g12 wrap mt24">${primary('readFinish', 'Hoàn thành', 'Check')}${plain('toPassage', i('BookOpen', 16) + 'Đọc lại', 'muted sm')}</div>`
+    $('#response').oninput = (e) => {
+      r.response = e.target.value
+      save()
+    }
+  }
+}
+function readingReport() {
+  const t = lesson,
+    r = rec(t)
+  const again = r.readChoices.length === t.questions.length
+  const retryScore = r.readChoices.filter((v, n) => v === t.questions[n][2]).length
+  $('#questions').innerHTML =
+    `<div class="row g10 gold mb16">${i('Award', 24)}Đã hoàn thành bài đọc</div><h2>Đúng ${r.readAnswers.filter(Boolean).length} / ${t.questions.length} câu lần đầu</h2>
+ ${again ? `<p class="mt8 sm">Lượt gần nhất · ${retryScore} / ${t.questions.length} câu đúng</p>` : ''}
+ <div class="mt20">${t.questions
+   .map(([q, options, right, why, clue, skill], n) => {
+     const user = r.readChoices[n]
+     const ok = user == null ? r.readAnswers[n] : right === user
+     return `<details class="answerHistory"><summary class="sm ${ok ? 'purple' : 'gold'}">${n + 1}. ${skill} · ${ok ? 'Đúng' : 'Xem lại'}</summary><p class="mt8 sm silver" lang="en">${q}</p>${!ok && user != null ? '<p class="sm mt8">Bạn chọn · ' + options[user] + '</p>' : ''}<p class="sm mt8 purple">Đáp án · ${options[right]}</p><blockquote class="clue" lang="en">${clue}</blockquote><p class="sm">${why}</p></details>`
+   })
+   .join('')}</div>
+ <div class="fix mt16"><h3 class="mb8">Bạn viết</h3><p class="prewrap silver" lang="en">${esc(r.response)}</p></div>
+ <h3 class="mt16 mb8">Đối chiếu với mẫu</h3><p lang="en">${t.model}</p>
+ <div class="row wrap g12 mt20">${link('vocab/r' + t.id, i('Boxes', 19) + 'Học 4 flashcard', 'cta btn lg')}${btn('readAgain', 'Làm lại', 'compact')}</div>
+ ${link('reading', 'Các bài đọc khác ' + i('ArrowRight', 17), 'row g8 purple mt20 sm')}`
+}
+Object.assign(actions, {
+  readFilter: (key) => {
+    view.filter = key
+    $$('.studyFilters .chips button').forEach((b) => {
+      const on = b.dataset.do === 'readFilter:' + key
+      b.classList.toggle('selected', on)
+      b.setAttribute('aria-pressed', on)
+    })
+    readingList()
+  },
+  allReads: readingHub,
+  toggleGloss: () => {
+    view.gloss = !view.gloss
+    paintPassage()
+    $('#glossSwitch button').focus({ preventScroll: true })
+  },
+  toQuestions: () => scrollStudy('#questions'),
+  toPassage: () => scrollStudy('#passage'),
+  showClue: () => $('.evidence')?.scrollIntoView({ block: 'center' }),
+  readSelect: (n) => {
+    view.choice = +n
+    readTask()
+    $('#questions [aria-pressed=true]')?.focus({ preventScroll: true })
+  },
+  readCheck: () => {
+    if (view.checked || view.choice == null) return
+    const r = rec(lesson)
+    view.checked = true
+    r.readAnswers[view.q] ??= view.choice === lesson.questions[view.q][2]
+    r.readChoices[view.q] = view.choice
+    activity()
+    save()
+    readTask()
+    if (innerWidth <= 850) $('#questions .feedback').scrollIntoView({ block: 'center' })
+    $('#questions [data-do="readNext"]').focus({ preventScroll: true })
+  },
+  readNext: () => {
+    view.q++
+    view.choice = null
+    view.checked = false
+    readTask()
+    scrollStudy('#questions')
+  },
+  readAgain: () => {
+    const r = rec(lesson)
+    r.readChoices = []
+    r.readingAgain = true
+    save()
+    view.q = 0
+    view.choice = null
+    view.checked = false
+    view.completed = false
+    readTask()
+    scrollStudy('#questions')
+  },
+  readFinish: () => {
+    const r = rec(lesson)
+    if (wordCount(r.response) < 4) return notify('Hãy viết ít nhất bốn từ trước khi hoàn thành.')
+    r.readDone = true
+    r.readingAgain = false
+    view.completed = true
+    activity()
+    save()
+    readTask()
+    scrollStudy('#questions')
+  },
+})
