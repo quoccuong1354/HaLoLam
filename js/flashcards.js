@@ -20,11 +20,17 @@ function highlightWord(c, hide = false) {
     esc(c.context.slice(end))
   )
 }
+function articleSource(c){
+ if(!c.article)return ''
+ const para=c.l.body.split(/\n\n/).find(p=>p.includes(c.context))
+ const source=c.word==='promptly'?'<p class="mt8 sm purple"><a target="_blank" rel="noopener noreferrer" href="https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/personal-pronouns">British Council · Đại từ tân ngữ ↗</a></p>':''
+ return source+(para?'<details class="readingExcerpt mt16"><summary class="purple sm">Đọc cả đoạn trong bài</summary><p lang="en" class="mt8">'+esc(para)+'</p></details>':'')
+}
 function wordDetails(c) {
-  return `<div class="usageLine"><span lang="${wordLang(c)}">${highlightWord(c)}</span>${c.roman ? '<div class="pinyin mt8">' + c.roman + '</div>' : ''}${c.vi ? '<p class="sm mt8">' + c.vi + '</p>' : ''}</div><p class="sm mt16 row g10 noteLine">${i('Lightbulb', 17, 'gold')}${esc(c.note)}</p>`
+  return `<div class="usageLine"><span lang="${wordLang(c)}">${highlightWord(c)}</span>${c.roman ? '<div class="pinyin mt8">' + c.roman + '</div>' : ''}${c.vi ? '<p class="sm mt8">' + c.vi + '</p>' : ''}</div><p class="sm mt16 row g10 noteLine">${i('Lightbulb', 17, 'gold')}${esc(c.note)}</p>${articleSource(c)}`
 }
 function wordExample(c) {
-  return `<details class="exampleNote mt16" ${state.examples[c.id] ? 'open' : ''}><summary class="sm purple">Đặt câu của bạn</summary><textarea id="exampleText" lang="${wordLang(c)}" aria-label="Câu của bạn" maxlength="500" class="mt8" placeholder="${c.pinyin ? 'Viết một câu với chữ này…' : 'Write your own sentence…'}">${esc(state.examples[c.id])}</textarea><p class="tiny mt8">Lưu trong trình duyệt để bạn tự xem lại.</p></details>`
+  return `<details class="exampleNote mt16" ${state.examples[c.id] ? 'open' : ''}><summary class="sm purple">Đặt câu của bạn</summary><textarea id="exampleText" lang="${wordLang(c)}" aria-label="Câu của bạn" maxlength="500" class="mt8" placeholder="${c.pinyin ? 'Viết một câu với chữ này…' : 'Write your own sentence…'}">${esc(state.examples[c.id])}</textarea><p class="tiny mt8">Lưu cùng tiến độ để bạn tự xem lại.</p></details>`
 }
 function bindExample(c) {
   const field = modal.open ? $('#modal #exampleText') : $('#exampleText')
@@ -184,7 +190,7 @@ function showFlash() {
  ${
    back
      ? `<div class="flashBack"><div class="mid"><h2 class="serif" lang="${wordLang(c)}">${c.word}</h2>${c.pinyin ? '<div class="pinyin mt8">' + c.pinyin + '</div>' : ''}<h3 class="gold mt8 mb20">${c.meaning}</h3></div>
- ${wordDetails(c)}${zh ? '' : '<div class="contextExtra"><div class="kicker purple mb8">Một ngữ cảnh khác</div><span lang="en">' + esc(inContext(c.ex2, c.word)) + '</span></div>'}
+ ${wordDetails(c)}${zh||c.article&&c.word!=='promptly' ? '' : '<div class="contextExtra"><div class="kicker purple mb8">Một ngữ cảnh khác</div><span lang="en">' + esc(inContext(c.ex2, c.word)) + '</span>'+(c.article?'<p class="sm mt8">Cảm ơn bạn đã trả lời thắc mắc của tôi nhanh như vậy.</p><a class="purple tiny" target="_blank" rel="noopener noreferrer" href="https://tatoeba.org/en/sentences/show/1590805">Tatoeba · TopMan · CC BY 2.0 FR ↗</a>':'')+'</div>'}
  ${wordExample(c)}</div>`
      : `<button type="button" class="plain flashFront" data-do="flipCard">
  <span class="kicker purple">${reverse ? 'Cụm từ nào còn thiếu?' : 'Đoán nghĩa trong câu'}</span>

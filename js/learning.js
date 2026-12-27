@@ -42,7 +42,7 @@ function analyze(text,lesson) {
  }
  return {words:wordCount(text),topics:lesson.checks.map(([name,pattern])=>({name,found:new RegExp(pattern,'i').test(text)})),issues:issues.sort((a,b)=>a.index-b.index)}
 }
-const defaultState=()=>({version:1,placement:null,lang:'en',name:'Lam',level:'B1+',goal:5,time:25,pinyin:true,showMeanings:true,bookmarks:[],stars:[],examples:{},current:{en:'en1',zh:'zh1'},records:{},schedule:{},days:{en:{},zh:{}}})
+const defaultState=()=>({version:1,placement:null,lang:'en',name:'bạn',hsk:{level:1,written:{},answers:{},stars:[],last:{}},level:'B1+',goal:5,time:25,pinyin:true,showMeanings:true,bookmarks:[],stars:[],examples:{},current:{en:'en1',zh:'zh1'},records:{},schedule:{},days:{en:{},zh:{}}})
 const defaultRecord=()=>({stage:0,done:[false,false,false],answers:{},cursor:[0,0,0],draft:'',previous:'',rubric:[],started:'',finished:'',mode:'',dictation:'',dictHelp:false,typedOK:false,writingWords:0,notes:'',writeChecks:[],response:'',readAnswers:[],readChoices:[],readDone:false,readingAgain:false,flagged:[]})
 function restore(data){
  if(!data||data.version!==1||[data.records,data.schedule,data.days?.en,data.days?.zh].some(v=>!v||typeof v!=='object'||Array.isArray(v)))throw Error('Sai định dạng dữ liệu')
@@ -54,7 +54,22 @@ function restore(data){
  for(const [key,values] of Object.entries({lang:['en','zh'],level:['B1+','B2'],time:[10,25,40],goal:[1,2,3,4,5,6,7],pinyin:[false,true],showMeanings:[false,true]})){
   if(values.includes(data[key])) result[key]=data[key]
  }
- result.name=str(data.name,24).trim()||'Lam'
+ if(data.hsk&&typeof hanziIndex!=='undefined'){
+  const h=data.hsk,out=result.hsk
+  if([1,2,3].includes(h.level))out.level=h.level
+  for(const c of new Set([...Object.keys(hanziIndex),...Object.keys(typeof hskParts==="undefined"?{}:hskParts)])){
+   const w=h.written?.[c]
+   if(w&&number(w.count,100000))out.written[c]={count:w.count,clean:number(w.clean,100000),last:day(w.last),free:!!w.free}
+   if(Array.isArray(h.stars)&&h.stars.includes(c))out.stars.push(c)
+  }
+  for(const level of [1,2,3]){
+   if(hanziIndex[h.last?.[level]]?.level===level)out.last[level]=h.last[level]
+  }
+  for(const [key,val] of Object.entries(h.answers||{}).slice(0,3000)){
+   if(/^(?:[1-3]-[0-9]-[0-9]-[0-9]|[a-z]-[一-龥])$/.test(key)&&number(val?.tries,100000))out.answers[key]={tries:val.tries,hits:number(val.hits,val.tries),right:!!val.right}
+  }
+ }
+ result.name=str(data.name,24).trim()||'bạn'
  const diagnostic=data.placement
  if(diagnostic&&day(diagnostic.date))result.placement={score:number(diagnostic.score,4),date:day(diagnostic.date),reply:['both','practice'].includes(diagnostic.reply)?diagnostic.reply:'skip'}
  for(const l of [...lessons,...features]){

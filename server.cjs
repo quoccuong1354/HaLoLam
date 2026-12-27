@@ -117,7 +117,7 @@ function createServer(config = process.env) {
   return http.createServer(require('./owner.cjs').protect(serve, config))
 }
 
-if (require.main === module) {
+function start() {
   const port = Number(process.env.PORT ?? 3000)
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT must be an integer from 1 to 65535')
@@ -135,4 +135,5 @@ if (require.main === module) {
   process.once('SIGINT', shutdown)
 }
 
-module.exports = { createServer }
+if(require.main===module)start()
+module.exports = { createServer,start }

@@ -16,6 +16,8 @@ function result(l){
 }
 actions.logout=async()=>{
  try{
+  const synced=await sync.flush()
+  if(!synced&&!confirm('Một số thay đổi chưa lên máy chủ. Đăng xuất và giữ bản trên máy này?'))return
   const res=await fetch('/logout',{method:'POST',headers:{'X-Requested-With':'Hacubus'}})
   if(!res.ok)throw Error()
   try{localStorage.setItem('hacubus:logout',String(Date.now()))}catch{}
@@ -25,6 +27,7 @@ actions.logout=async()=>{
 actions.reloadTab=()=>location.reload()
 let pendingImport
 function settings(){
+ if(sync.blocked&&!staleTab)return actions.compareProgress()
  if(staleTab){openModal('Cập nhật dữ liệu',`<p>Hãy tải lại trang để đồng bộ với thẻ vừa lưu. Bạn có thể xuất bản sao trước khi tải lại.</p><div class="row g12 wrap mt20">${btn('backup','Xuất dữ liệu')}${primary('reloadTab','Tải lại')}</div>`);return}
  const options=(values,value,suffix)=>values.map(n=>`<option value="${n}" ${n===value?'selected':''}>${n} ${suffix}</option>`).join('')
  openModal('Hồ sơ và cài đặt',`<div class="col g16"><div class="between g12"><span class="sm row g8 gold">${i('ShieldCheck',18)}Tài khoản chủ web</span>${btn('logout','Đăng xuất','compact')}</div><label>Tên hiển thị<input id="profileName" class="mt8" maxlength="24" value="${esc(state.name)}"></label>
@@ -33,15 +36,15 @@ function settings(){
  <p class="sm">10 phút cho một kỹ năng, 25 phút cho ba phần. Với 40 phút, dành thêm thời gian đọc, nghe nhại và ôn thẻ. Bài tiếng Trung kéo dài khoảng 10 phút.</p>
  ${primary('saveSettings','Lưu cài đặt','Check')}<div class="line"></div>
  ${state.lang==='en'?link('placement',i('Target',17)+'Kiểm tra đầu vào · 5 phút','row g8 purple')+'<div class="line"></div>':''}
- <h3>Dữ liệu cá nhân</h3><p class="sm">Tiến độ, ghi chú và thư nháp nằm trong trình duyệt này. Hãy xuất bản sao trước khi chuyển thiết bị, đổi đường dẫn hoặc xóa dữ liệu. Tệp sao lưu có nội dung bạn đã viết, không có bản thu.</p>
+ <h3>Dữ liệu cá nhân</h3><p id="syncStatus" class="gold sm" role="status">${sync.label}</p><p class="sm">Khi có kết nối, tiến độ, tên, ghi chú và bài viết được lưu vào tài khoản. Bản ghi âm không được tải lên.</p><div class="row g12 wrap">${plain('trySync','Đồng bộ ngay','purple sm')}${plain('previousCopy','Tải bản trước khi chọn','muted sm')}</div>
  <div class="row wrap g12">${btn('backup',i('Download',17)+'Xuất dữ liệu','compact')}${btn('importData',i('Upload',17)+'Nhập bản sao','compact')}</div>
- ${plain('reset',i('Trash2',16)+'Xóa dữ liệu trên thiết bị','danger sm')}
+ ${plain('reset',i('Trash2',16)+'Đặt lại tiến độ tài khoản','danger sm')}
  </div>`)
 }
 Object.assign(actions,{
  settings,home:()=>go('home'),
  saveSettings:()=>{
-  state.name=$('#profileName').value.trim()||'Lam'
+  state.name=$('#profileName').value.trim()||'bạn'
   state.goal=+$('#dayGoal').value
   state.time=+$('#timeGoal').value
   save();closeModal()
@@ -49,15 +52,11 @@ Object.assign(actions,{
   else drawHeader()
   notify('Đã cập nhật cài đặt')
  },
- backup:()=>{
-  const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
-  const a=document.createElement('a');a.href=url;a.download='Hacubus-'+dateKey()+'.json'
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)
- },
+ backup:()=>downloadProgress(state),
  importData:()=>$('#import').click(),
  confirmImport:()=>{if(!pendingImport)return;state=pendingImport;pendingImport=null;save();go('home');notify('Đã nhập dữ liệu')},
- reset:()=>openModal('Xóa dữ liệu học?',`<p>Thao tác này xóa cả hai ngôn ngữ, bao gồm tiến độ, thẻ, ghi chú và bài viết trên trình duyệt này. Nên xuất bản sao trước.</p><div class="between mt24">${btn('close','Hủy') }${btn('confirmReset','Xóa dữ liệu','danger')}</div>`),
- confirmReset:()=>{state=defaultState();storageOn=true;$('#warning').hidden=true;save();go('home');notify('Đã đặt lại dữ liệu trên thiết bị')}
+ reset:()=>openModal('Xóa dữ liệu học?',`<p>Thao tác này xóa cả hai ngôn ngữ, bao gồm tiến độ, thẻ, ghi chú và bài viết trên tài khoản và các thiết bị đồng bộ. Nên xuất bản sao trước.</p><div class="between mt24">${btn('close','Hủy') }${btn('confirmReset','Xóa dữ liệu','danger')}</div>`),
+ confirmReset:()=>{state=defaultState();storageOn=true;$('#warning').hidden=true;save();go('home');notify('Đã đặt lại tiến độ')}
 })
 $('#import').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
@@ -65,16 +64,17 @@ $('#import').onchange=async e=>{
  try{
  if(file.size>2000000)throw Error()
  pendingImport=restore(JSON.parse(await file.text()))
- openModal('Nhập bản sao?',`<p>Thay thế toàn bộ dữ liệu đang có bằng bản sao của <b>${esc(pendingImport.name)}</b>? Tệp có ${Object.keys(pendingImport.records).length} mục bài học.</p><div class="between mt24">${btn('close','Hủy')}${primary('confirmImport','Nhập dữ liệu')}</div>`)
+ openModal('Nhập bản sao?',`<p>Thay thế dữ liệu trên tài khoản và các thiết bị đồng bộ bằng bản sao của <b>${esc(pendingImport.name)}</b>? Tệp có ${Object.keys(pendingImport.records).length} mục bài học.</p><div class="between mt24">${btn('close','Hủy')}${primary('confirmImport','Nhập dữ liệu')}</div>`)
  }catch{openModal('Không đọc được tệp','<p>Chọn tệp JSON được xuất từ Hacubus, tối đa 2 MB. Dữ liệu hiện tại vẫn được giữ nguyên.</p>')}
 }
 function render(){
  unload();unload=()=>{};view={};closeModal()
  const [hash,id,n]=location.hash.slice(1).split('/')
- route=[...routes,'lesson','result','read','placement'].includes(hash)?hash:'home'
+ route=[...routes,'hsk','lesson','result','read','placement'].includes(hash)?hash:'home'
  lesson=route==='read'?findText(id):findLesson(id)
  stage=[0,1,2].includes(+n)?+n:0
  if(['placement','reading'].includes(route)&&state.lang!=='en'){state.lang='en';save()}
+ if(route==='hsk'&&state.lang!=='zh'){state.lang='zh';save()}
  if(route==='read'&&lesson?.lang!=='en')route='home'
  if(route==='lesson'||route==='result'||route==='read'){
  if(!lesson)route='home'
@@ -91,6 +91,7 @@ function render(){
  switch(route){
  case 'placement':placementPage();break
  case 'read':readPage(lesson);break
+ case 'hsk':hskPage(id,n);break
  case 'reading':readingHub();break
  case 'vocab':vocabPage(id);break
  case 'library':library();break
@@ -112,21 +113,14 @@ document.addEventListener('click',event=>{
  const [name,value]=node.dataset.do.split(':')
  actions[name]?.(value,node)
 })
-window.addEventListener('hashchange',render)
+window.addEventListener('hashchange',()=>{if(sync.ready)render()})
 window.addEventListener('pagehide',()=>unload())
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{
  if(e.key==='hacubus:logout'){location.replace('/');return}
- if(e.key===key&&e.newValue&&JSON.stringify(state)!==e.newValue){
- if(['home','progress','library'].includes(route)&&!modal.open&&!staleTab){
-    try{state=restore(JSON.parse(e.newValue));render();return}catch{}
- }
- staleTab=true
- $('#warning').hidden=false
- $('#warning').innerHTML='Thẻ khác vừa lưu dữ liệu. Thẻ này đã tạm dừng lưu để tránh ghi đè. Hãy sao chép bài đang viết trước khi tải lại. '+btn('reloadTab','Tải lại','warningLink')
- }
+ if(e.key===key)sync.otherTab(e.newValue)
 })
-render()
+sync.start()
 
 // Recheck on return to this tab and after server restarts.
 async function checkOwner(){

@@ -1,0 +1,60 @@
+#syncBar:not([hidden]){display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;background:#352b26;color:var(--gold);font-size:14px}
+.hanToken{display:inline-flex;vertical-align:middle;align-items:center;flex-direction:column;gap:2px}
+.hanToken .pinyin,.hzGrid .pinyin{font-size:13px;letter-spacing:0}
+.hz{padding-bottom:24px}
+.hz>.pageTitle{margin-bottom:20px}
+.hz .selected,.hz .hzTabs .on{background:#392f60;color:#e3d6ff;border-color:#a78beb}
+.hzTabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:#0d1930}
+.hzTabs a{font-size:14px;font-weight:600;border-radius:11px;padding:10px 15px;color:#bdc9df;border:1px solid transparent}
+.hzTabs a:hover,.hz a:hover{color:var(--gold)}
+.hzCols{display:grid;grid-template-columns:minmax(310px,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.hz .panel,.hzCols>div{min-width:0}
+.hz .mt12{margin-top:12px}
+.hz .han{letter-spacing:1px}
+.hz .hzUse{margin:8px 0}
+.hzUse b{font:500 23px 'Hacubus Han';color:var(--text);margin-right:6px}
+.hzNoPy .pinyin{display:none}
+.hz .hzCenter{justify-content:center}
+#hzCanvas{width:268px;height:268px;margin:auto;position:relative;overflow:hidden;display:grid;align-content:center;justify-content:center;background-color:#0b162d;border-radius:16px;
+ background-image:linear-gradient(90deg,transparent 49.8%,#a48bd350 50%,transparent 50.3%),linear-gradient(transparent 49.8%,#a48bd350 50%,transparent 50.3%),linear-gradient(45deg,transparent 49.8%,#a48bd341 50%,transparent 50.3%),linear-gradient(-45deg,transparent 49.8%,#a48bd341 50%,transparent 50.3%);
+ box-shadow:inset 0 0 0 1px #8269a8}
+#hzBoard,#hzBoard svg{touch-action:none;display:block}
+#hzInfo{text-align:center;min-height:1.6em}
+.hzSteps button{width:36px;height:36px;padding:0;border-radius:10px;font-size:14px}
+.hzGrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));margin-top:14px}
+.hzGrid:empty{margin:0}
+.hzGrid button{height:auto;min-height:68px;padding:7px 0;display:flex;flex-direction:column;gap:3px;position:relative;font-size:12px;overflow-wrap:anywhere}
+.hzGrid b{font:500 26px 'Hacubus Han'}
+.hzGrid small{position:absolute;right:4px;top:2px;color:var(--gold)}
+.hzRads{max-height:360px;overflow-y:auto;padding:3px}
+#hzSelect{width:100%}
+.hzWord{display:flex;align-items:center;gap:12px;padding:16px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.hzWord>div:first-child{display:flex;gap:4px;flex-basis:260px;flex-wrap:wrap}
+.hzWord button.han{padding:4px 9px;min-height:44px}
+#hzWords{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));column-gap:32px}
+.hzUnit{height:auto;min-height:52px;padding:12px;width:100%;justify-content:space-between;margin-top:10px;text-align:left;white-space:normal}
+.hzExample{padding-top:16px;border-top:1px solid var(--line);margin-top:16px}
+.hzExample .han,.hzTask .han:not(button){line-height:1.6;overflow-wrap:anywhere}
+.hzTask{margin:auto;max-width:800px}
+.hzTask .arranged{min-height:90px}
+.hzBig.han{font-size:86px;text-align:center}
+@media(max-width:800px){
+ .hzCols{grid-template-columns:1fr}
+ .hzRads{max-height:164px}
+ .hzWord>div:first-child{flex-basis:auto}
+ .hzTabs{gap:2px;width:100%}
+ .hzTabs a{padding:9px 6px;font-size:13px;text-align:center;flex:auto}
+ .hz .panel.pad{padding:16px}
+ .hz .compact{padding:0 11px;font-size:13px}
+ .hz input{max-width:100%}
+}
+@media(max-width:380px){
+ .hzTabs a{font-size:12px;padding:9px 3px}
+ .hz .panel.pad{padding:12px}
+ #hzCanvas{max-width:100%}
+ .hz .compact{padding:0 8px}
+}
+.hzSteps button.compact{width:auto;padding:0 14px}
+#modal .hzUnit{justify-content:flex-start;gap:16px}
+.readingExcerpt summary{cursor:pointer}
+.readingExcerpt p{line-height:1.8}

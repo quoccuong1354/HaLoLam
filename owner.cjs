@@ -9,6 +9,7 @@ function protect(serve,env){
  const ready=!!user&&!!pass&&pass.trim().length>=12
  const secure=env.NODE_ENV==='production'||!!env.RAILWAY_ENVIRONMENT_ID
  const key=secure?'__Host-hacubus':'hacubus'
+ const progress=require('./progress.cjs').store(env)
  const sessions=new Map()
  const attempts=[]
  const cookie=(token,age)=>key+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age+(secure?'; Secure':'')
@@ -79,6 +80,7 @@ function protect(serve,env){
    if(read&&['/','/login','/index.html'].includes(path))return login()
    return stop(401)
   }
+  if(path==='/api/progress')return progress(req,res,()=>sessions.get(sid)>Date.now())
   if(path==='/session'&&read)return stop(204)
   if(path==='/login'&&read){res.setHeader('Location','/');return stop(303)}
   return serve(req,res)

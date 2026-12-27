@@ -35,11 +35,11 @@ The café keeps a record of every object that leaves in working order. My headph
       [
         'promptly',
         'ngay lập tức',
-        'Tôi đưa tai nghe cho June, một kỹ sư đã nghỉ hưu, và bà ấy lập tức trả lại cho tôi.',
-        'Promptly mô tả hành động xảy ra rất nhanh hoặc đúng giờ.',
-        'She read my message and ___ replied.',
-        'The waiter noticed the spill and ___ brought a cloth.',
-        'He picked up the parcel and ___ dropped it again.',
+        'Một bên tai nghe của tôi đã mất tiếng suốt mấy tháng. Tôi đưa chúng cho June, một kỹ sư đã nghỉ hưu. Bà lập tức đưa lại cho tôi.',
+        'Cả hai lần, “them” đều thay cho “my headphones” (tai nghe của tôi). “Hand something to someone” là đưa vật gì cho ai. “Hand it back” là đưa lại. “Promptly” cho biết June làm vậy ngay lập tức.',
+        'Tom ___ obeyed.',
+        'I appreciate your answering my enquiry so ___.',
+        'He ___ coped with the situation.',
       ],
       [
         'in working order',

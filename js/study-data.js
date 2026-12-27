@@ -152,6 +152,29 @@ const lessonDecks = lessons.map((l) => ({
     }
   }),
 }))
+// Keep each reference attached to its antecedent, including in fill-in mode.
+// Number of preceding sentences + Vietnamese context + optional reading note.
+const contextLead = {
+ 'story1-1':[1,'Tuy nhiên, tờ đơn chẳng liên quan gì đến tiền bạc.','It chỉ tờ đơn (the form).'],
+ 'story1-2':[1,''],
+ 'story3-1':[1,'Đội hỗ trợ khách hàng phải trực điện thoại trong lúc những người khác tập trung làm việc.','Them chỉ các thành viên đội hỗ trợ.'],
+ 'story3-2':[2,'Đổ lỗi cho phần mềm thì dễ. Sửa nó chắc chắn sẽ giúp kết quả khảo sát sau đáng tin cậy hơn.','It ở câu cuối chỉ việc sửa phần mềm.'],
+ 'story4-0':[1,'Bộ sưu tập bản đồ địa phương có ít lượt mượn nhất và sắp bị chuyển vào kho.','The decision ở đây là quyết định chuyển bản đồ vào kho.'],
+ 'story4-1':[3,'Độc giả mang bản đồ ra bàn lớn, chụp một hai con phố rồi cất bản đồ đi. Một số người đang tìm hiểu lịch sử ngôi nhà của họ. Một phụ nữ đến mỗi sáng để đối chiếu các tuyến xe buýt cũ cho một dự án ở trường.'],
+ 'en3-0':[1,'Các bản in vẫn còn ướt khi nữ họa sĩ gói chúng cho chúng tôi.','She chỉ nữ họa sĩ.'],
+ 'en3-1':[2,'Các bản in vẫn còn ướt khi nữ họa sĩ gói chúng cho chúng tôi. Cô ấy bảo thường đóng xưởng lúc bốn giờ, nhưng một đoàn học sinh đã hủy vào phút chót.','They chỉ đoàn học sinh.'],
+ 'en3-2':[2,'Tôi gửi ảnh vé cho hãng tàu, hy vọng họ cho chúng tôi dùng vé vào hôm khác. Họ trả lời lịch sự.','They chỉ phía hãng tàu.'],
+ 'en4-3':[1,'Ngân hàng của bạn có thể mất thêm ba ngày làm việc để tiền hiện trong tài khoản.'],
+ 'en5-2':[1,'Hội trường lớn có cửa rộng hơn, giá thuê ngày thường là 30 bảng.','That chỉ giá thuê 30 bảng.'],
+ 'en6-1':[1,'Sau bốn tuần thử nghiệm, nhân viên mới cho biết vào ngày làm tại văn phòng họ thường được hỗ trợ trong mười phút.','They chỉ các nhân viên mới.'],
+ 'en8-0':[1,'Nữ diễn giả khách mời đã nhận lời tham gia khung giờ trực tuyến.','She chỉ diễn giả khách mời.'],
+}
+function passageCard(t,n,word,vi,note){
+ const [before,prefix,extra]=contextLead[t.id+'-'+n]||[0,'','']
+ const sentences=splitSentences(t.body)
+ const pos=sentences.findIndex(s=>s.toLowerCase().includes(word))
+ return {context:sentences.slice(pos-before,pos+1).join(' '),vi:[prefix,vi].filter(Boolean).join(' '),note:[extra,note].filter(Boolean).join(' ')}
+}
 const articleDecks = texts.map((t) => ({
   id: 'r' + t.id,
   l: t,
@@ -164,12 +187,10 @@ const articleDecks = texts.map((t) => ({
     l: t,
     word,
     meaning,
-    vi,
-    note,
     ex1,
     ex2,
     transfer,
-    context: splitSentences(t.body).find((s) => s.toLowerCase().includes(word)),
+    ...passageCard(t,n,word,vi,note),
     article: true,
   })),
 }))

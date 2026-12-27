@@ -11,10 +11,7 @@ function storageError(){
  $('#warning').hidden=false
  $('#warning').textContent='Không thể lưu trên trình duyệt này. Hãy xuất bản sao trong Hồ sơ trước khi đóng trang.'
 }
-try{const raw=localStorage.getItem(key);if(raw)state=restore(JSON.parse(raw))}catch{storageError()}
-function save(){
- if(storageOn&&!staleTab) try{localStorage.setItem(key,JSON.stringify(state))}catch{storageError()}
-}
+function save(){sync.changed()}
 const langs={en:'Tiếng Anh',zh:'Tiếng Trung'}, names=['Hôm nay','Thư viện','Đọc hiểu','Từ vựng','Ôn tập','Tiến bộ']
 const routes=['home','library','reading','vocab','review','progress']
 const group=()=>state.lang==='en'?english:chinese
@@ -80,7 +77,7 @@ function completeStage(){
 }
 function drawHeader(){
  const active=route==='read'?'reading':['lesson','result','placement'].includes(route)?'home':route
- const nav=routes.map((r,j)=>state.lang==='zh'&&r==='reading'?'':`<a href="#${r}" ${r===active?'class="active" aria-current="page"':''}>${i(['House','LibraryBig','BookOpen','Boxes','Layers3','ChartNoAxesCombined'][j],19)}${names[j]}</a>`).join('')
+ const nav=routes.map((r,j)=>state.lang==='zh'&&r==='reading'?`<a href="#hsk" ${active==='hsk'?'class="active" aria-current="page"':''}>${i('PencilLine',19)}Hán tự</a>`:`<a href="#${r}" ${r===active?'class="active" aria-current="page"':''}>${i(['House','LibraryBig','BookOpen','Boxes','Layers3','ChartNoAxesCombined'][j],19)}${names[j]}</a>`).join('')
  const badge=dueCards().length?'<span class="dot"></span>':''
  $('#header').innerHTML=`<div class="between">${link("home",'<img width="42" height="42" alt="" src="assets/mark.svg"><span class="brandtext">Hacubus</span>','logo')}<nav aria-label="Điều hướng chính">${nav}</nav><div class="row g20 controls">
  ${btn('languages',i('Languages',18,'purple')+'<span>'+langs[state.lang]+'</span><b>'+(state.lang==='zh'?'中文':'EN')+'</b>'+i('ChevronDown',15),'language','aria-label="Chọn ngôn ngữ"')}
@@ -96,10 +93,10 @@ function intro(l,j){
  <div class="row g16 steps">${parts(l).map((name,k)=>link(lessonUrl(l,k),'<span>'+(rec(l).done[k]?i('Check',15):k+1)+'</span>'+name,'stage '+(k===j?'on':rec(l).done[k]?'past':''))).join('<div class="bar"></div>')}</div></div><div class="line"></div>
  <div class="between lesson-heading"><h1>${stageTitle(l,j)}</h1><div class="row g16"><span class="row g8 muted sm timing">${i('Clock3',17)}${timings[j]} phút</span><div id="bookmark">${saveButton(l)}</div></div></div>`
 }
-const foot=(message='Tiến độ được lưu trên trình duyệt này.',icon='HardDrive')=>`<div class="stagefoot"><div class="row g8 muted sm">${i(icon,17)}${message}</div>${plain('notes',i('NotebookPen',16)+'Ghi chú bài học','muted sm')}</div>`
+const foot=(message='Kiểm tra trạng thái đồng bộ trong Hồ sơ.',icon='HardDrive')=>`<div class="stagefoot"><div class="row g8 muted sm">${i(icon,17)}${message}</div>${plain('notes',i('NotebookPen',16)+'Ghi chú bài học','muted sm')}</div>`
 Object.assign(actions,{
  close:closeModal,
- languages:()=>openModal('Chọn ngôn ngữ',`<p class="mb20">Mỗi ngôn ngữ có bài học và lịch ôn riêng.</p>${Object.entries(langs).map(([k,title])=>btn('lang:'+k,title+' '+(k==='en'?state.level:'nhập môn')+i(state.lang===k?'Check':'ChevronRight',18),'wide between mb12')).join('')}`),
+ languages:()=>openModal('Chọn ngôn ngữ',`<p class="mb20">Mỗi ngôn ngữ có bài học và lịch ôn riêng.</p>${Object.entries(langs).map(([k,title])=>btn('lang:'+k,title+' '+(k==='en'?state.level:'· HSK 1–3')+i(state.lang===k?'Check':'ChevronRight',18),'wide between mb12')).join('')}`),
  lang:k=>{state.lang=k;save();go(['library','progress','review','vocab'].includes(route)?route:'home')},
  bookmark:id=>{
   const l=findLesson(id)||findText(id)

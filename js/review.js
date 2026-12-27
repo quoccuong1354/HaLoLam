@@ -108,6 +108,9 @@ function openReviewCard() {
   }
   const zh = state.lang === 'zh'
   const sentence = reviewSentence(c)
+  const attribution = c.word!=='promptly'?'':sentence===c.ex1
+    ? '<a class="sm purple" rel="noopener noreferrer" target="_blank" href="https://tatoeba.org/en/sentences/show/2237583">Tatoeba · CK · CC BY 2.0 FR ↗</a>'
+    : '<a class="sm purple" rel="noopener noreferrer" target="_blank" href="https://tatoeba.org/en/sentences/show/'+(c.probe?'290929">Tatoeba · CM':'1590805">Tatoeba · TopMan')+' · CC BY 2.0 FR ↗</a>'
   const choices = shuffle(findPack(c.pack).cards.map((t) => t.word))
   view.options = choices
   main.innerHTML = `<div class="crumbs between">${plain('reviewIndex', i('ArrowLeft', 18) + 'Dừng ôn', 'muted sm')}${tag(c.probe ? 'Kiểm tra sau 7 ngày' : c.retry ? 'Thử lại' : c.practice ? 'Luyện thêm' : c.stat ? 'Thẻ đến hạn' : 'Thẻ mới')}</div>
@@ -119,7 +122,7 @@ function openReviewCard() {
      ? `<div class="row center g12 wrap">${choices.map((v, n) => btn('selectReview:' + n, v, 'han')).join('')}</div>`
      : `<form class="row g12" id="recall"><input id="answer" lang="en" aria-label="Câu trả lời" placeholder="Your answer…" autocomplete="off" spellcheck="false" maxlength="90"><button type="submit" class="cta">Kiểm tra</button></form>`
  }
- <div id="evaluation" class="mt20">${plain('hintCard', i('Lightbulb', 18) + 'Gợi ý', 'gold sm')}</div></section>`
+ ${attribution?`<div class="mid mt16">${attribution}</div>`:''}<div id="evaluation" class="mt20">${plain('hintCard', i('Lightbulb', 18) + 'Gợi ý', 'gold sm')}</div></section>`
   if (!zh) {
     $('#recall').onsubmit = (e) => {
       e.preventDefault()
